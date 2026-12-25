@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>블록 모험</title>
+<link rel="manifest" href="../../manifest.json"><meta name="theme-color" content="#2f2850">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#221d38;color:#fff;touch-action:manipulation}
+body{display:flex;flex-direction:column}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+header{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#2f2850;font-size:20px;font-weight:800}
+#home{font-size:28px;background:none;padding:0 4px}
+#title{flex:1}
+section{flex:1;display:none;flex-direction:column;gap:12px;padding:14px;min-height:0;overflow:auto}
+section.on{display:flex}
+.btn{font-size:24px;font-weight:800;border-radius:18px;padding:18px 12px;background:#6c5ce7;box-shadow:0 6px 0 #4334b8;text-align:center;text-decoration:none;color:#fff;display:block}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #4334b8}
+.btn.gold{background:#f39c12;box-shadow:0 6px 0 #b9770e}.btn.gray{background:#55516e;box-shadow:0 6px 0 #3a3750}
+.panel{background:#3b3460;border-radius:14px;padding:12px 14px;font-size:19px}
+.y{color:#f6c453}
+#msg,#fmsg{min-height:52px;text-align:center;font-size:20px;font-weight:700;display:grid;place-items:center}
+/* 캠프 */
+#camp h1{margin:6px 0 0;text-align:center;font-size:40px}
+#friends{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}
+#friends span{aspect-ratio:1;border-radius:8px;background:#221d38;display:grid;place-items:center;font-size:28px;color:#6b648f}
+/* 던전 */
+#arena{flex:1;min-height:150px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border-radius:14px;overflow:hidden;
+ background:linear-gradient(#0000 0 46px,#0004 46px 50px) 0 0/100px 50px,linear-gradient(90deg,#0000 0 96px,#0004 96px 100px) 0 0/100px 100px,#3a3555}
+#mon{width:min(44vw,26vh);height:min(40vw,23vh);border-radius:14px;background:var(--c,#5fbf4a);box-shadow:inset -10px -10px 0 #0003,inset 10px 10px 0 #fff4;position:relative;animation:bob 1.6s ease-in-out infinite}
+#mon i{position:absolute;top:24%;width:18%;height:20%;background:#fff;border-radius:4px;border-bottom:8px solid #222}
+#mon i:nth-child(1){left:20%}#mon i:nth-child(2){right:20%}
+#mon u{position:absolute;left:32%;right:32%;bottom:18%;height:9%;background:#0005;border-radius:4px}
+#mon{margin-top:30px}
+#mon b{position:absolute;top:-34px;left:0;right:0;text-align:center;font-size:30px}
+#mon.hit{animation:hit .12s}#mon.die{animation:die .55s forwards}
+@keyframes bob{50%{transform:translateY(-8px)}}
+@keyframes hit{0%{transform:scale(.86) rotate(-4deg);filter:brightness(2.2)}100%{transform:none}}
+@keyframes die{to{transform:scale(0) rotate(540deg);opacity:0}}
+.quake{animation:quake .3s}
+@keyframes quake{20%{transform:translate(-9px,5px)}40%{transform:translate(8px,-6px)}60%{transform:translate(-6px,-4px)}80%{transform:translate(5px,4px)}}
+#hpn{font-size:24px;font-weight:800}
+#hp{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+#hp div{display:grid;grid-template-columns:repeat(10,min(6.4vw,24px));gap:3px}
+#hp i{height:16px;border-radius:3px;background:#ff5d73}
+.dmg{position:absolute;pointer-events:none;font-size:30px;font-weight:900;color:#ffe27a;text-shadow:0 2px 0 #000;animation:dmg .5s ease-out forwards;z-index:5}
+@keyframes dmg{to{transform:translateY(-70px);opacity:0}}
+#hand{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.card.hint{outline:4px solid #ffe27a;animation:bob 1s ease-in-out infinite}
+.card.bomb{grid-column:1/-1;padding:6px 0}.card.bomb em,.card.bomb b{display:inline;font-size:26px;margin:0 4px}
+.card{border-radius:14px;background:#6c5ce7;box-shadow:0 6px 0 #4334b8;padding:8px 0;font-size:15px;line-height:1.15}
+.card b{display:block;font-size:40px}.card em{font-style:normal;font-size:24px;display:block}
+.card.sel{background:#f39c12;box-shadow:0 6px 0 #b9770e;transform:translateY(-8px)}
+.card.off{opacity:.4}
+.card.bomb{background:#c0392b;box-shadow:0 6px 0 #862a20}
+@media (orientation:landscape) and (max-height:520px){
+ header{padding:4px 12px;font-size:17px}
+ #battle.on{display:grid;grid-template-columns:1.2fr 1fr;grid-template-rows:1fr auto;gap:8px;padding:8px}
+ #arena{grid-row:1/3;min-height:0}
+ #msg{min-height:0;font-size:17px;align-self:end}
+ #hand{grid-template-columns:repeat(2,1fr)}
+ .card{padding:4px 0}.card b{font-size:30px}.card em{font-size:18px}
+ #mon b{font-size:22px;top:-26px}
+}
+/* 대장간 */
+#gauge{display:grid;gap:3px;margin-top:10px}
+#gauge i{height:32px;border-radius:4px;background:#221d38}#gauge i.on{background:#f6c453}
+#bundles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.bun{border-radius:14px;background:#8b6a3e;border:4px solid #5e4526;padding:10px 0;font-size:16px}
+.bun b{display:block;font-size:42px}.bun.on{opacity:.35}
+#anvil{display:none;font-size:90px;background:#3b3460;border-radius:20px;padding:18px}
+#anvil small{display:block;font-size:22px;font-weight:800}
+.ham #bundles{display:none}.ham #anvil{display:block}
+/* 보물 */
+#ov{position:fixed;inset:0;background:#18142bf5;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;text-align:center;z-index:20}
+#ov.on{display:flex}
+#ovBig{font-size:120px;background:none;line-height:1}
+#ovText{font-size:26px;font-weight:800;line-height:1.5;white-space:pre-line}
+.pop{animation:pop .35s}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.25)}100%{transform:none}}
+</style>
+</head>
+<body>
+<header><button id="home" aria-label="캠프로">⛺</button><span id="title"></span><span id="res"></span></header>
+
+<section id="camp">
+  <h1>⚔️ 블록 모험</h1>
+  <div class="panel"><div>🐾 모은 친구 <span id="fcount" class="y"></span></div><div id="friends"></div></div>
+  <button id="goForge" class="btn gold">⚒️ 대장간 — 폭탄 만들기</button>
+  <button id="goDun" class="btn"></button>
+  <a class="btn gray" href="../../index.html">🏡 블록 마을 꾸미기</a>
+</section>
+
+<section id="forge">
+  <div class="panel" style="text-align:center"><div style="font-size:54px;line-height:1">💣</div>
+    <div class="y" id="need"></div><div id="gauge"></div></div>
+  <div id="fmsg"></div>
+  <div id="bundles"></div>
+  <button id="anvil">🔨<small>쾅쾅 두드려요!</small></button>
+  <button id="toDun" class="btn" style="margin-top:auto">⚔️ 던전 가기</button>
+</section>
+
+<section id="battle">
+  <div id="arena"><div id="mon"><i></i><i></i><u></u><b></b></div><div id="hpn"></div><div id="hp"></div></div>
+  <div id="msg"></div>
+  <div id="hand"></div>
+</section>
+
+<div id="ov"><button id="ovBig"></button><div id="ovText"></div><button id="ovBtn" class="btn">계속 ▶</button></div>
+
+<script src="../../shared/kit.js"></script>
+<script>
+const $ = id => document.getElementById(id), { rnd, shuffle } = Kit;
+const FR = ['🐶', '🐱', '🦊', '🐼', '🐸', '🦉', '🐢', '🦄', '🐲', '🐧', '🦖', '🐙'];
+const WEAP = [['🏹', '화살'], ['🗡️', '검'], ['🪓', '도끼'], ['🔱', '창']];
+const MC = ['#5fbf4a', '#e8703a', '#3fa9f5', '#c05fd6', '#e0c341', '#4fd1b5'];
+let miss = 0, S = Object.assign({ floor: 1, bombs: 2, friends: [] }, Kit.get().g02), F = {}, G = {}, told = {};
+const save = () => Kit.set({ g02: S });
+const replay = (el, c) => { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); };
+const tell = (k, t) => { if (!told[k]) { told[k] = 1; Kit.say(t); } };
+
+function show(id) {
+  ['camp', 'forge', 'battle'].forEach(s => $(s).classList.toggle('on', s === id));
+  $('home').style.visibility = id === 'camp' ? 'hidden' : 'visible';
+  $('title').textContent = id === 'forge' ? '대장간' : id === 'battle' ? `던전 ${S.floor}층` : '';
+  res();
+}
+function res() { $('res').textContent = `💣${S.bombs}  🧱${Kit.blocks()}`; }
+
+// ── 캠프 ──
+function camp() {
+  $('friends').innerHTML = FR.map(f => `<span>${S.friends.includes(f) ? f : '?'}</span>`).join('');
+  $('fcount').textContent = `${S.friends.length} / ${FR.length}`;
+  $('goDun').textContent = `⚔️ 던전 ${S.floor}층 들어가기`;
+  show('camp');
+}
+
+// ── 대장간: 화약 묶음을 골라 딱 맞게 → 망치 연타 ──
+function recipe() {
+  let parts;
+  if (S.floor < 3) { let a, b; do { a = rnd(2, 9); b = rnd(2, 9); } while (a + b < 11); parts = [a, b]; }
+  else parts = [rnd(5, 9), rnd(5, 9), rnd(4, 9)];
+  G = { n: parts.reduce((x, y) => x + y), ham: 0 };
+  while (parts.length < 6) parts.push(rnd(2, 9));
+  G.b = shuffle(parts).map(v => ({ v, on: false }));
+  $('forge').classList.remove('ham');
+  $('fmsg').textContent = '화약 묶음을 골라서 딱 맞게 채워요';
+  drawForge();
+}
+function drawForge() {
+  const sum = G.b.reduce((s, x) => s + (x.on ? x.v : 0), 0);
+  $('need').textContent = `화약이 딱 ${G.n}개 필요해요 · ${sum}개 넣음`;
+  $('gauge').style.gridTemplateColumns = `repeat(${G.n},1fr)`;
+  $('gauge').innerHTML = Array.from({ length: G.n }, (_, i) => `<i class="${i < sum ? 'on' : ''}"></i>`).join('');
+  $('bundles').innerHTML = '';
+  G.b.forEach(x => {
+    const el = document.createElement('button');
+    el.className = 'bun' + (x.on ? ' on' : ''); el.innerHTML = `<b>${x.v}</b>화약`;
+    el.onclick = () => { x.on = !x.on; Kit.pop(); checkForge(); };
+    $('bundles').appendChild(el);
+  });
+}
+function checkForge() {
+  const sum = G.b.reduce((s, x) => s + (x.on ? x.v : 0), 0);
+  if (sum > G.n) {
+    G.b.forEach(x => x.on = false); Kit.no(); Kit.buzz(60); replay($('gauge'), 'quake');
+    $('fmsg').textContent = '넘쳤어요! 통통 튕겨 나왔어요. 다시 골라요';
+  } else if (sum === G.n) {
+    Kit.ok(); $('forge').classList.add('ham'); $('fmsg').textContent = '딱 맞아요! 망치로 쾅쾅쾅!';
+  }
+  drawForge();
+}
+$('anvil').addEventListener('pointerdown', e => {
+  if (G.ham >= 8) return;
+  G.ham++; Kit.tone(200 + G.ham * 60, 0, .1); Kit.buzz(20); replay($('anvil'), 'quake');
+  Kit.burst(e.clientX, e.clientY, '✨', 4);
+  if (G.ham === 8) {
+    const gain = Math.random() < 0.2 ? 2 : 1; S.bombs += gain; save(); res(); Kit.win();
+    Kit.burst(innerWidth / 2, innerHeight / 2, '💣', 8);
+    $('fmsg').textContent = gain === 2 ? '🌟 대성공! 폭탄이 2개나 나왔어요!' : '폭탄 완성! 💣 +1';
+    setTimeout(recipe, 1300);
+  }
+});
+
+// ── 던전: 무기 고르기 → 몬스터 연타 → 딱 0이면 보물 ──
+function enter() {
+  if (F.run) { show('battle'); hud(); return; } // 대장간 다녀와도 이어서 한다
+  F = { idx: 0, run: true }; show('battle'); nextMon(); tell('b', '무기를 고르고, 몬스터를 톡톡 두드려요. 무기 두 개를 합쳐서 체력을 딱 영으로 만들면 보물 상자가 나와요'); }
+function nextMon() {
+  const f = S.floor; F.idx++; F.boss = F.idx === 5; F.gold = !F.boss && Math.random() < 0.12;
+  F.hp = F.boss ? Math.min(59, rnd(26 + 4 * f, 34 + 5 * f)) : Math.min(29, rnd(8 + 2 * f, 14 + 3 * f));
+  F.charge = 0; F.busy = false; F.hand = [rnd(1, 9), rnd(1, 9), rnd(1, 9), rnd(1, 9)].map(newCard);
+  const m = $('mon'); m.className = '';
+  m.style.setProperty('--c', F.gold ? '#ffd23f' : F.boss ? '#8e44ad' : MC[rnd(0, MC.length - 1)]);
+  m.style.transform = F.boss ? 'scale(1.15)' : '';
+  m.querySelector('b').textContent = F.boss ? '👑' : F.gold ? '✨' : '';
+  ensure(-1); hud();
+  if (F.boss) say('대장 몬스터다! 폭탄을 써 봐요 💣'); else if (F.gold) say('황금 몬스터다! 딱 맞히면 좋은 보물이 나와요'); else guide();
+}
+const newCard = v => ({ v, w: WEAP[rnd(0, WEAP.length - 1)] });
+const pairIn = hp => { const h = F.hand; for (let i = 0; i < h.length; i++) for (let j = i + 1; j < h.length; j++) if (h[i].v + h[j].v === hp) return [i, j]; return null; };
+// 체력이 10~18이면 손에 '합쳐서 딱 맞는 두 장'이 반드시 한 쌍 있게 한다. 공짜 정답 카드는 주지 않는다.
+function ensure(slot) {
+  const hp = F.hp; if (hp < 10 || hp > 18 || pairIn(hp)) return;
+  const rest = [0, 1, 2, 3].filter(i => i !== slot), o = rest.find(i => hp - F.hand[i].v >= 1 && hp - F.hand[i].v <= 9);
+  if (slot >= 0 && o != null) { F.hand[slot] = newCard(hp - F.hand[o].v); return; }
+  const a = rnd(Math.max(1, hp - 9), Math.min(9, hp - 1)), s1 = slot >= 0 ? slot : 0, s2 = rest.find(i => i !== s1);
+  F.hand[s1] = newCard(a); F.hand[s2] = newCard(hp - a);
+}
+function refill(slot, entered) { // entered: 방금 체력이 10~18 구간으로 들어왔다 — 그때만 맞는 쌍을 보장(구간 안에서 틀리면 다시 안 준다)
+  let v; do v = rnd(1, 9); while (v === F.hp); // 남은 체력과 똑같은 카드는 운으로 안 나온다
+  F.hand[slot] = newCard(v); if (entered) ensure(slot); shuffle(F.hand);
+}
+function guide() {
+  if (F.hp >= 10 && F.hp <= 18) say('무기 두 개를 합쳐서 딱 맞게 끝내요!');
+  else if (F.hp <= 9) say('마지막 한 방! 남은 체력과 같은 무기는?');
+  else say('무기를 골라요');
+}
+const say = t => $('msg').textContent = t;
+function hud() {
+  $('hpn').textContent = `체력 ${Math.max(0, F.hp)}`;
+  let h = ''; for (let left = Math.max(0, F.hp); left > 0; left -= 10) h += '<div>' + '<i></i>'.repeat(Math.min(10, left)) + '</div>';
+  $('hp').innerHTML = h;
+  $('hand').innerHTML = '';
+  const hint = (!S.tut || miss >= 3) && F.charge < 1 ? pairIn(F.hp) : null; // 처음이거나 3번 연속 놓치면 도움
+  F.hand.forEach((c, i) => {
+    const el = document.createElement('button');
+    el.className = 'card' + (F.charge > 0 ? (i === F.slot ? ' sel' : ' off') : hint && hint.includes(i) ? ' hint' : '');
+    el.innerHTML = `<em>${c.w[0]}</em><b>${i === F.slot && F.charge > 0 ? F.charge : c.v}</b>${c.w[1]}`;
+    el.onclick = () => pick(i); $('hand').appendChild(el);
+  });
+  const b = document.createElement('button');
+  b.className = 'card bomb' + (F.charge > 0 || S.bombs < 1 ? ' off' : '');
+  b.innerHTML = `<em>💣</em><b>10</b>폭탄 ${S.bombs}개`; b.onclick = bomb; $('hand').appendChild(b);
+  res();
+}
+function pick(i) {
+  if (F.busy) return;
+  if (F.charge > 0) { // 아직 안 썼으면 같은 무기를 다시 눌러 물릴 수 있다
+    if (i === F.slot && F.charge === F.hand[i].v) { F.charge = 0; Kit.pop(); say('다른 무기를 골라요'); hud(); }
+    return;
+  }
+  F.slot = i; F.charge = F.hand[i].v; Kit.pop(); say(`몬스터를 톡톡톡! ${F.hand[i].w[0]} ${F.charge}번`); hud();
+}
+function fx(x, y, text, big) {
+  const a = $('arena').getBoundingClientRect(), d = document.createElement('span');
+  d.className = 'dmg'; d.textContent = text; d.style.left = x - a.left - 14 + 'px'; d.style.top = y - a.top - 30 + 'px';
+  if (big) d.style.fontSize = '54px';
+  $('arena').appendChild(d); setTimeout(() => d.remove(), 520);
+}
+$('arena').addEventListener('pointerdown', e => {
+  if (F.busy) return;
+  if (F.charge < 1) { say('아래에서 무기를 먼저 골라요 👇'); replay($('hand'), 'quake'); return; }
+  const used = F.hand[F.slot].v - F.charge;
+  F.hp--; F.charge--; Kit.tone(330 + used * 45, 0, .08); Kit.buzz(15);
+  replay($('mon'), 'hit'); fx(e.clientX, e.clientY, '-1'); Kit.burst(e.clientX, e.clientY, '💥', 3);
+  if (F.hp <= 0) return kill(F.charge === 0);
+  if (F.charge === 0) { refill(F.slot, F.hp + F.hand[F.slot].v > 18); guide(); }
+  else say(`톡톡톡! ${F.hand[F.slot].w[0]} ${F.charge}번 남았어요`);
+  hud();
+});
+function bomb() {
+  if (F.busy || F.charge > 0) return;
+  if (S.bombs < 1) { Kit.no(); say('폭탄이 없어요. 대장간에서 만들 수 있어요 ⚒️'); return; }
+  S.bombs--; save(); F.hp -= 10;
+  [0, .05, .1].forEach(t => Kit.tone(90, t, .3, 'sawtooth', .2)); Kit.buzz(120);
+  replay($('arena'), 'quake'); replay($('mon'), 'hit');
+  const r = $('mon').getBoundingClientRect(); fx(r.left + r.width / 2, r.top, '-10', true);
+  Kit.burst(r.left + r.width / 2, r.top + r.height / 2, '💥', 12);
+  if (F.hp <= 0) return kill(F.hp === 0);
+  ensure(-1); hud(); say('쾅! 한 줄이 한꺼번에 사라졌어요');
+}
+function kill(perfect) {
+  F.busy = true; F.charge = 0; hud(); $('mon').classList.add('die'); Kit.ok();
+  setTimeout(() => {
+    if (perfect) { miss = 0; S.tut = 1; return chest(F.boss ? 2 : 1, F.gold); }
+    miss++;
+    Kit.addBlocks(F.boss ? 3 : 1); res();
+    say(`쓰러졌다! 🧱 +${F.boss ? 3 : 1}  (무기 두 개로 딱 0이면 보물 상자!)`);
+    setTimeout(after, 1300);
+  }, 600);
+}
+function after() { F.idx >= 5 ? clearFloor() : nextMon(); }
+
+// ── 보물 상자: 세 번 두드려 열기, 보상은 랜덤 ──
+function roll(gold) {
+  const r = Math.random(), left = FR.filter(f => !S.friends.includes(f));
+  if ((gold || r < 0.25) && left.length) { const f = left[rnd(0, left.length - 1)]; S.friends.push(f); return `${f} 새 친구를 만났어요!`; }
+  if (r < 0.45) { S.bombs++; return '💣 폭탄 +1'; }
+  if (r < 0.55) { Kit.addBlocks(15); return '💎 보석 발견! 🧱 +15'; }
+  const n = rnd(3, 8); Kit.addBlocks(n); return `🧱 블록 +${n}`;
+}
+function chest(n, gold) {
+  let taps = 0; const big = $('ovBig');
+  big.textContent = '🎁'; big.disabled = false; $('ovText').textContent = '딱 맞혔어요! 상자를 톡톡톡 두드려요';
+  $('ovBtn').style.display = 'none'; $('ov').classList.add('on'); Kit.win();
+  big.onpointerdown = e => {
+    if (taps >= 3) return;
+    taps++; replay(big, 'quake'); Kit.tone(300 + taps * 120, 0, .1); Kit.buzz(25); Kit.burst(e.clientX, e.clientY, '⭐', 4);
+    if (taps === 3) {
+      const got = Array.from({ length: n }, (_, i) => roll(gold && i === 0)); save(); res();
+      big.textContent = '🎉'; replay(big, 'pop'); Kit.win(); Kit.burst(innerWidth / 2, innerHeight / 3, '✨', 14);
+      $('ovText').textContent = got.join('\n'); $('ovBtn').style.display = '';
+      $('ovBtn').onclick = () => { $('ov').classList.remove('on'); after(); };
+    }
+  };
+}
+function clearFloor() {
+  const f = S.floor; S.floor++; F.run = false; save(); Kit.win();
+  $('ovBig').textContent = '🏆'; $('ovBig').onpointerdown = null; replay($('ovBig'), 'pop');
+  $('ovText').textContent = `던전 ${f}층 통과!\n다음은 ${S.floor}층이에요`;
+  $('ovBtn').style.display = ''; $('ov').classList.add('on');
+  $('ovBtn').onclick = () => { $('ov').classList.remove('on'); camp(); };
+  Kit.burst(innerWidth / 2, innerHeight / 3, '🎉', 14);
+}
+
+$('home').onclick = camp;
+$('goForge').onclick = () => { show('forge'); recipe(); tell('f', '화약 묶음을 골라서 딱 맞게 채워요. 딱 맞으면 망치로 쾅쾅 두드려요'); };
+$('goDun').onclick = $('toDun').onclick = enter;
+camp();
+</script>
+<script>if(location.protocol==='https:'&&'serviceWorker' in navigator)navigator.serviceWorker.register('../../sw.js');</script>
+</body>
+</html>
