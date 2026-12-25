@@ -411,7 +411,7 @@ function nextMon() {
   // 정답 조합을 먼저 뽑고 그 합을 체력으로 삼는다 → 풀 길이 반드시 있다
   F.mid = F.idx === 8; if (F.mid) F.gold = false; F.ph = F.boss ? 3 : F.mid ? 2 : 1; F.mode = null; // 중간 대장은 방패 2겹, 대장은 3겹: 여러 번 딱 맞혀야 한다
   if (S.hearts == null) S.hearts = maxH();
-  F.weak = null; // 속성·약점은 뺐다(회장 12/25: 복잡하기만 하고 재미없음) F.wk = false; F.over = false;
+  F.weak = null; /* 속성·약점은 뺐다(회장 12/25: 복잡하기만 하고 재미없음) */ F.wk = false; F.over = false;
   const sum = deal(again);
   F.hp = sum + (F.boss && S.bombs > 0 ? 10 * rnd(1, Math.min(2, S.bombs)) : 0); // 대장은 가진 폭탄(10)을 써야 딱 맞는다. 폭탄이 없으면 조각만으로 풀린다
   F.busy = false; F.frozen = false; F.mine = 0; F.step = 0; $('tapme').style.display = 'none';
