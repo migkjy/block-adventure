@@ -1,0 +1,182 @@
+// 조작 도구: 문제를 "읽고 고르는" 대신 손으로 움직여서 푼다. 도구마다 make(설정)→과제, draw(과제)→화면, act(과제, 동작), ok(과제), why(과제), auto(과제).
+// 게임 쪽에서 쓰는 것: say(글), Kit.tone(), 난수 rnd(a, b). 과제 t.q 가 몬스터 머리 위 물음 판에 나온다.
+const numWord = n => { const D = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'], h = Math.floor(n / 100), t = Math.floor(n / 10) % 10, o = n % 10; return (h ? (h > 1 ? D[h] : '') + '백' : '') + (t ? (t > 1 ? D[t] : '') + '십' : '') + D[o]; };
+const SHAPE = { 0: '원', 3: '삼각형', 4: '사각형', 5: '오각형', 6: '육각형' }, EASY = { 0: '동그라미', 3: '세모', 4: '네모' };
+const TOOLS = {
+  // ── 골렘 몸 읽기: 골렘의 몸이 블록이다. 백 판·십 막대·낱개를 읽어 같은 수의 망치를 고른다. 흔한 실수(자리 바꿔 읽기, 막대를 1로 세기)가 보기로 섞인다 ──
+  blocks: {
+    label: '블록은 모두 몇 개?', stage: 1, pick: 1,
+    make(o) { let n; do n = rnd(o.lo, o.hi); while (!o.zero && o.hi > 20 && n % 10 === 0);
+      let h = o.u.includes(100) ? Math.floor(n / 100) : 0, t = o.u.includes(10) ? Math.floor((n - h * 100) / 10) : 0, u = n - h * 100 - t * 10;
+      if (o.word && t > 1) { t--; u += 10; } /* 낱개가 10개를 넘게: 다시 묶어 읽기 */
+      const D = String(n).split(''), bad = (n < 11 ? [n + 1, n - 1, n + 2, n - 2, n + 3] : [+D.slice().reverse().join(''), D.reduce((a, c) => a + +c, 0), n + 10, n - 10, n + 1, n - 1, h + t + u, n > 99 ? n + 100 : n + 2]).filter(x => x > 0 && x !== n && x < (n > 99 ? 1000 : 110)), opt = new Set([n]);
+      while (opt.size < 4 && bad.length) opt.add(bad.splice(rnd(0, Math.min(2, bad.length - 1)), 1)[0]);
+      const build = o.build != null ? !!o.build : F.idx % 2 === 1;
+      return { n, d: n, u: o.u, build, built: { 100: 0, 10: 0, 1: 0 }, hist: [], parts: { 100: h, 10: t, 1: u }, cards: [...opt].sort(() => Math.random() - .5), tried: [], q: build ? `${n}만큼 벽을 쌓아요` : '블록은 모두 몇 개?' }; },
+    tot: t => t.built[100] * 100 + t.built[10] * 10 + t.built[1],
+    body(p, cls) { const rep = (k, n) => `<img class="b${k}" src="${A}blk-${k}.webp" alt="">`.repeat(n); return `<div class="gl-body ${cls || ''}">${rep(100, p[100])}${rep(10, p[10])}<span class="gl-ones">${rep(1, p[1])}</span></div>`; },
+    mount(t, el) { const w = t.wrong; if (t.build) { el.innerHTML = `<div class="gl"><div class="gl-ask"><b>${t.n}</b></div><div class="gl-golem${t.built[100] ? ' big' : ''}">${this.body(t.built)}</div>${w != null ? `<div class="gl-cmp"><b>${w}</b></div>` : ''}</div>`; return; } el.innerHTML = `<div class="gl"><div class="gl-golem${t.parts[100] ? ' big' : ''}">${this.body(t.parts)}</div>${w ? `<div class="gl-cmp"><b>${w}</b>${this.body({ 100: Math.floor(w / 100), 10: Math.floor(w / 10) % 10, 1: w % 10 }, 'mini')}</div>` : ''}</div>`; },
+    ok(t) { return t.build ? this.tot(t) === t.n : t.pick === t.n; },
+    why(t) { if (!t.build) return ''; const w = this.tot(t); t.wrong = w; return `내 벽은 ${w}! ${t.n}보다 ${w > t.n ? '많아요' : '적어요'}`; },
+    auto(t) { t.pick = t.n; t.built = { 100: t.u.includes(100) ? Math.floor(t.n / 100) : 0, 10: t.u.includes(100) ? Math.floor(t.n / 10) % 10 : Math.floor(t.n / 10), 1: t.n % 10 }; if (!t.u.includes(10)) t.built = { 100: 0, 10: 0, 1: t.n }; },
+    say: t => `${t.parts[100] ? `백 판 ${t.parts[100]}개, ` : ''}십 막대 ${t.parts[10]}개, 낱개 ${t.parts[1]}개! 모두 ${t.n}`,
+    act(t, a, b) { const k = +b;
+      if (t.build) { const B = t.built; t.wrong = null;
+        if (a === 'add') { if (k === 10 && B[10] >= 9 && B[100] < 9) { B[10] = 0; B[100]++; t.hist.push(10); Kit.tone(330, 0, .12); Kit.tone(660, .1, .16); say('십 막대 10개가 백 판 1개로 변했어요!'); return; } /* 십 막대 10개 = 백 판: 자리가 없어 못 쌓는 일이 없게 묶어 준다 */ if (B[k] >= (k === 1 ? 12 : 9)) return; B[k]++; t.hist.push(k); Kit.tone(k === 100 ? 330 : k === 10 ? 440 : 560, 0, .07); return; }
+        if (a === 'del') { const u = t.hist.pop(); if (u) { if (u === 10 && B[10] === 0 && B[100] > 0) { B[100]--; B[10] = 9; } else B[u]--; Kit.tone(260, 0, .06); } return; }
+        if (a === 'pick') { t.built = { 100: t.u.includes(100) ? Math.floor(k / 100) : 0, 10: t.u.includes(10) ? Math.floor((k % (t.u.includes(100) ? 100 : 1000)) / 10) : 0, 1: t.u.includes(10) ? k % 10 : k }; if (k === t.n) say(this.say(t)); return fire(); } /* 점검 봇용 */
+        return; }
+      if (t.tried.includes(k)) return; t.pick = k; if (k === t.n) { say(this.say(t)); return fire(); }
+      t.tried.push(k); t.wrong = k; Kit.tone(180, 0, .2); say(`${k}은 ${k > t.n ? '더 많아요' : '더 적어요'}. 블록 벽과 견주어 봐요`); if (t.tried.length === 1) adapt(0); hud(); },
+    draw(t) { if (t.build) return `<div class="bd">${t.u.slice().sort((a, b) => b - a).map(k => `<button class="bd-b" data-a="add" data-b="${k}"><img src="${A}blk-${k}.webp" alt=""><i>+</i></button>`).join('')}<button class="bd-b del" data-a="del">↩</button><button class="ck-btn" data-a="fire">다 됐다!</button></div>`;
+      return `<div class="pk">${t.cards.map(k => `<button class="pk-card${t.tried.includes(k) ? ' no' : ''}${F.guide && k === t.n ? ' hint' : ''}" style="background-image:url(${A}card-hammer.webp)" data-a="pick" data-b="${k}"><b>${k}</b></button>`).join('')}</div>`; },
+  },
+  // ── 수직선: 징검다리를 뛰어 몬스터가 있는 수에 딱 내린다. k 가 있으면 같은 걸음으로 뛰어 세기(곱셈의 뜻) ──
+  line: {
+    label: '뛰어서 딱 내려요',
+    make(o) { if (o.k) { const k = o.k[rnd(0, o.k.length - 1)], n = rnd(2, 9); return { k, a: 0, b: k * n, pos: 0, steps: [k], path: [], lo: 0, hi: k * 10, q: `${k}씩 뛰어 ${k * n}까지` }; }
+      let a = rnd(o.lo, o.hi), d = rnd(o.dmin, o.dmax) * (o.back || o.both && rnd(0, 1) ? -1 : 1), b = a + d; if (b < 0) b = a - d; if (o.steps.length > 1 && (b - a) % 10 === 0) b += 1;
+      const lo = o.steps.length > 1 ? Math.floor(Math.min(a, b) / 10) * 10 : Math.max(0, Math.min(a, b) - 1), hi = o.steps.length > 1 ? Math.ceil((Math.max(a, b) + 1) / 10) * 10 : Math.max(a, b) + 2;
+      return { a, b, pos: a, steps: o.steps, back: b < a || o.both || o.steps.length > 1, path: [], lo, hi, q: `${a}에서 ${b}까지` }; },
+    ok: t => t.pos === t.b,
+    why: t => t.pos === t.a && !t.path.length ? '아래 단추를 눌러 뛰어요' : (t.pos < t.b ? '아직 못 갔어요. 앞으로 더 뛰어요' : '지나쳤어요. 뒤로 뛰어요'),
+    auto(t) { let g = 0; while (t.pos !== t.b && g++ < 200) { const d = t.b - t.pos, s = t.steps.find(x => x <= Math.abs(d)) || t.steps[t.steps.length - 1]; this.act(t, 'go', String(d > 0 ? s : -s)); } },
+    act(t, a, b) { const d = +b, to = t.pos + d; if (to < t.lo || to > t.hi) { Kit.tone(200, 0, .08); return; } t.path.push(d); t.pos = to; Kit.tone(420 + Math.min(600, Math.abs(to - t.lo) * (t.k ? 12 : 8)), 0, .07); },
+    expr(t) { if (!t.path.length) return ''; if (t.k) { const n = t.pos / t.k; return `${t.k}씩 ${n}번  →  ${t.k} × ${n} = ${t.pos}`; }
+      const grp = []; t.path.forEach(d => { const g = grp[grp.length - 1]; g && g[0] === d ? g[1]++ : grp.push([d, 1]); }); const net = t.pos - t.a;
+      return grp.length > 4 ? `${t.a} ${net < 0 ? '−' : '+'} ${Math.abs(net)} = ${t.pos}` : `${t.a} ${grp.map(g => Array(g[1]).fill((g[0] < 0 ? '− ' : '+ ') + Math.abs(g[0])).join(' ')).join(' ')} = ${t.pos}`; },
+    draw(t) { const W = 320, n = t.hi - t.lo, X = v => 14 + (v - t.lo) * (W - 28) / n, big = n > 24, lab = v => t.k ? v % t.k === 0 : big ? v % 10 === 0 || (v === t.a || v === t.b) && v % 10 > 1 && v % 10 < 9 : n <= 12 || v % 5 === 0 || v === t.a || v === t.b; let s = '', p = t.a;
+      for (let v = t.lo; v <= t.hi; v++) { if (big && !t.k && v % 5 && v !== t.a && v !== t.b) continue; const stone = !big || lab(v); s += `<circle cx="${X(v)}" cy="62" r="${lab(v) ? (big ? 7 : 9) : 4}" fill="${stone ? '#94a3b8' : '#64748b'}" stroke="#0f172a" stroke-width="1.5"/>` + (lab(v) ? `<text x="${X(v)}" y="88" font-size="${n > 30 ? 10 : 13}" font-weight="800" text-anchor="middle" fill="#e2e8f0">${v}</text>` : ''); }
+      t.path.forEach(d => { const x1 = X(p), x2 = X(p + d), h = Math.min(40, 10 + Math.abs(x2 - x1) * .45); s += `<path d="M${x1} 54 Q${(x1 + x2) / 2} ${54 - h * 2} ${x2} 54" fill="none" stroke="${Math.abs(d) >= 10 ? '#fbbf24' : '#5eead4'}" stroke-width="2.5" stroke-dasharray="${d < 0 ? '4 3' : ''}"/>`; p += d; });
+      s += `<g transform="translate(${X(t.b)} 34)"><polygon points="0,-13 11,0 0,13 -11,0" fill="#fb7185" stroke="#0f172a" stroke-width="2"/><circle cx="-4" cy="-2" r="2" fill="#0f172a"/><circle cx="4" cy="-2" r="2" fill="#0f172a"/></g><g transform="translate(${X(t.pos)} 44)"><circle r="11" fill="#fde047" stroke="#0f172a" stroke-width="2"/><circle cx="-4" cy="-2" r="1.8" fill="#0f172a"/><circle cx="4" cy="-2" r="1.8" fill="#0f172a"/><path d="M-4 4 Q0 8 4 4" fill="none" stroke="#0f172a" stroke-width="1.6"/></g>`;
+      const bt = d => `<button data-a="go" data-b="${d}" class="${Math.abs(d) >= 10 ? 'gold' : ''}"><span>${d > 0 ? '앞으로' : '뒤로'}<small>${d > 0 ? '+' : '−'}${Math.abs(d)}</small></span></button>`, st = t.steps.slice().sort((a, b) => b - a);
+      return `<svg class="tl-svg" viewBox="0 0 ${W} 96">${s}</svg><div class="bk-now">${this.expr(t) || `지금 <b>${t.pos}</b>`}</div><div class="tl-btns">${(t.back || t.k ? st.map(x => bt(-x)) : []).concat(st.slice().reverse().map(x => bt(x))).join('')}</div>`; },
+  },
+  // ── 한 번에 뛰기: 도둑이 서 있는 돌까지 몇 칸인지 셈해서 장화를 고른다. 무대는 강, 아래는 장화 넷 ──
+  leap: {
+    label: '몇 칸 뛸까', stage: 'wide', pick: 1,
+    make(o) { if (o.k) { const step = o.k[rnd(0, o.k.length - 1)], d = rnd(2, o.max || 9), opt = new Set([d]); [d + 1, d - 1, d + 2, d - 2, d + 3].sort(() => Math.random() - .5).forEach(x => { if (x > 0 && opt.size < 4) opt.add(x); });
+        return { step, a: 0, b: d, d, back: 0, fog: 9, cards: [...opt].sort(() => Math.random() - .5), tried: [], miss: 0, at: 0, seen: [], q: `${step}씩 몇 번 뛰면 ${step * d}?` }; }
+      const d = rnd(o.dmin, o.dmax), back = o.both ? rnd(0, 1) : o.back ? 1 : 0, lo = rnd(o.lo, o.hi), a = back ? lo + d : lo, b = back ? lo : lo + d;
+      const opt = new Set([d]); [d + 1, d - 1, d + 2, d - 2, d + 3].sort(() => Math.random() - .5).forEach(x => { if (x > 0 && opt.size < 4) opt.add(x); });
+      return { a, b, d, back, fog: o.fog || 0, cards: [...opt].sort(() => Math.random() - .5), tried: [], miss: 0, at: a, seen: [], q: back ? '뒤로 몇 칸 뛰면 잡을까?' : '몇 칸 뛰면 잡을까?' }; },
+    ok: t => t.at === t.b, why: () => '', auto(t) { t.at = t.b; },
+    expr: t => t.step ? `${t.step} × ${t.d} = ${t.step * t.d}` : `${t.a} ${t.back ? '−' : '+'} ${t.d} = ${t.b}`,
+    shown(t, v) { if (t.step) return v === t.a || v === t.b || t.seen.includes(v); const f = Math.max(0, t.fog - t.miss); return v === t.a || v === t.b || t.seen.includes(v) || f === 0 || (f === 1 && Math.abs(v - t.a) === 1); },
+    mount(t, el) { if (t.busy) return; const lo = Math.max(0, Math.min(t.a, t.b) - 1), hi = Math.max(t.a, t.b) + 1, n = hi - lo + 1, hs = document.getElementById('hero').src || A + 'hero-base.webp', ms = A + (F.mn || 'mon-thief') + '.webp'; let st = '';
+      for (let v = lo; v <= hi; v++) { const on = this.shown(t, v); st += `<div class="lp-st${on ? '' : ' fog'}${v === t.b ? ' goal' : ''}" data-v="${v}" style="left:${(v - lo + .5) * 100 / n}%"><img src="${A}${on ? 'stone' : 'stone-fog'}.webp" alt=""><b>${on ? v * (t.step || 1) : ''}</b>${t.step && v < t.b && (v === t.a || (t.seen.includes(v) && t.seen.includes(v + 1))) ? `<span class="lp-arc"><em>+${t.step}</em></span>` : ''}${v === t.a ? `<div class="lp-hero hbig${t.back ? ' flip' : ''}">${heroHTML()}</div>` : ''}${v === t.b ? `<img class="lp-mon${t.back ? ' flip' : ''}" src="${ms}" style="filter:${F.mf || 'none'}" alt="">` : ''}</div>`; }
+      const fogImg = `<img src="${A}stone-fog.webp" alt="">`, mist = t.step && t.b - t.a > 1 && !t.seen.length ? `<i class="lp-mist" style="left:${(t.a - lo + 1) * 100 / n}%;width:${(t.b - t.a - 1) * 100 / n}%">${fogImg.repeat(3)}</i>` : ''; /* 사이 돌은 몇 개든 안개 돌 셋으로만 보인다 */
+      el.innerHTML = `<div class="lp-river${t.step ? ' mul' : ''}" style="--n:${n}">${st}${mist}</div>`; },
+    act(t, a, b) { const k = +b; if (t.busy || t.tried.includes(k)) return; t.busy = 1; F.busy = true; const to = t.a + (t.back ? -k : k), box = document.getElementById('stage'), hero = box.querySelector('.lp-hero'), X = v => box.querySelector(`[data-v="${v}"]`), from = X(t.a), dst = X(to);
+      const dx = (dst ? dst.offsetLeft : (to < t.a ? -40 : box.clientWidth + 10)) - from.offsetLeft - (to === t.b ? (t.back ? -1 : 1) * from.offsetWidth * .45 : 0), hops = t.step ? k : 1, h = Math.min(90, 30 + Math.abs(dx / hops) * .35), dur = t.step ? 420 * hops : 620, kf = [{ transform: 'translate(0,0)' }], mx = t.back ? -dx : dx; /* 뒤로 뛸 때는 주인공이 좌우로 뒤집혀 있어(scale:-1) 옮기는 방향도 뒤집어 준다 */
+      for (let i = 0; i < hops; i++) { kf.push({ transform: `translate(${mx * (i + .5) / hops}px,${-h}px)` }, { transform: `translate(${mx * (i + 1) / hops}px,0)` }); Kit.tone(520 + i * 40, i * dur / hops / 1000, .08); }
+      if (t.step) say(Array.from({ length: k }, (_, i) => t.step * (i + 1)).join(', '));
+      hero.animate(kf, { duration: dur, easing: 'linear', fill: 'forwards' });
+      setTimeout(() => { if (F.task !== t) return;
+        if (to === t.b) { t.at = to; Kit.tone(880, 0, .12); Kit.tone(1175, .1, .2); say(`잡았다!  ${this.expr(t)}`); F.eq = this.expr(t); Kit.tone(1320, .22, .25); const m = box.querySelector('.lp-mon'); if (m) m.animate([{ transform: 'none' }, { transform: 'translateY(-16px) rotate(-12deg) scale(1.15)' }, { transform: 'translateY(0) rotate(8deg)' }, { transform: 'none' }], 380); box.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-7px)' }, { transform: 'translateX(7px)' }, { transform: 'translateX(0)' }], 220); setTimeout(() => { if (F.task === t) { t.busy = 0; F.busy = false; fire(); } }, 520); return; }
+        t.tried.push(k); t.miss++; if (dst) t.seen.push(to); if (t.step) for (let v = 1; v < to; v++) t.seen.push(v); Kit.tone(180, 0, .2); const wet = !dst;
+        say(wet ? `${k}${t.step ? '번' : '칸'}은 너무 멀어요. 풍덩!` : t.step ? `${t.step}씩 ${k}번은 ${t.step * k}!  ${k < t.d ? '더' : '덜'} 뛰어야 해요` : `${k}칸 뛰면 ${to}번 돌!  ${Math.abs(to - t.a) < t.d ? '더 멀리' : '조금 덜'} 뛰어요`); if (t.miss === 1) adapt(0);
+        { const m = box.querySelector('.lp-mon'), hr = hero.getBoundingClientRect(), mr = m ? m.getBoundingClientRect() : hr, gx = (hr.left - mr.left) * (t.back ? -1 : 1) * .8; /* 틀림 = 몬스터가 달려와 친다(반격), 방패가 없으면 하트 하나 */
+          if (m) m.animate([{ transform: 'none' }, { transform: `translate(${gx}px,-18px) scale(1.3) rotate(-12deg)`, offset: .45 }, { transform: `translate(${gx}px,0) scale(1.3)`, offset: .6 }, { transform: 'none' }], { duration: 520 });
+          box.animate([{ transform: 'translateX(0)', filter: 'none' }, { transform: 'translateX(-9px)', filter: 'brightness(1.35)' }, { transform: 'translateX(9px)' }, { transform: 'translateX(0)', filter: 'none' }], { duration: 300, delay: 220 });
+          const lost = strike(), ms = document.getElementById('msg'); if (ms) ms.textContent = ms.textContent.replace('!  ', '! ') + (lost ? ' 반격!' : ' 막았다!'); }
+        hero.animate([{ transform: `translate(${mx}px,0)` }, { transform: `translate(${mx}px,${wet ? 40 : 0}px)`, opacity: wet ? .2 : 1, offset: .5 }, { transform: 'translate(0,0)' }], { duration: 900, fill: 'forwards' });
+        setTimeout(() => { if (F.task === t) { t.busy = 0; F.busy = false; if (S.hearts <= 0) return faint(); hud(); } }, 950); }, dur + 20); },
+    draw(t) { return `<div class="pk">${t.cards.map(k => `<button class="pk-card${t.tried.includes(k) ? ' no' : ''}${F.guide && k === t.d ? ' hint' : ''}" style="background-image:url(${A}card-boot.webp)" data-a="jump" data-b="${k}"><b>${k}</b></button>`).join('')}</div>`; },
+  },
+  // ── 시계 새: 새의 배가 시계. 바늘이 혼자 돌고, 말한 시각이 된 순간 종 단추를 누른다. 무대(몬스터 자리)에서 벌어지고 아래는 단추 하나 ──
+  clock: {
+    label: '딱 그때 눌러요', stage: 1,
+    words: (h, m) => `${h}시${m ? ` ${m}분` : ''}`,
+    make(o) { const st = o.step, h = rnd(1, 12), m = st === 60 ? 0 : st === 30 ? [0, 30, 30][rnd(0, 2)] : rnd(1, 60 / st - 1) * st, t = { h, m, st, mins: o.mins, miss: 0 }; this.rewind(t); t.q = `${this.words(h, m)}에 잠들어요`; return t; },
+    rewind(t) { const v = ((t.h % 12) * 60 + t.m - rnd(3, 6) * t.st + 720) % 720; t.ch = Math.floor(v / 60) || 12; t.cm = v % 60; },
+    ahead: t => (((t.ch % 12) * 60 + t.cm) - ((t.h % 12) * 60 + t.m) + 720) % 720, // 목표를 지난 뒤 흐른 분
+    ok: t => t.ch === t.h && t.cm === t.m,
+    why: () => '',
+    auto(t) { t.ch = t.h; t.cm = t.m; },
+    tick(t) { const v = ((t.ch % 12) * 60 + t.cm + t.st) % 720; t.ch = Math.floor(v / 60) || 12; t.cm = v % 60; const past = this.ahead(t); if (past >= 3 * t.st && past < 360) this.rewind(t); this.hands(t); Kit.tone(t.cm === t.m ? 660 : 520, 0, .03); },
+    hands(t) { const el = document.getElementById('stage'); if (!el || !el.firstChild) return; el.querySelector('.ck-h').style.transform = `rotate(${(t.ch % 12 + t.cm / 60) * 30}deg)`; el.querySelector('.ck-m').style.transform = `rotate(${t.cm * 6}deg)`; const btn = document.querySelector('.ck-btn'); if (btn) btn.classList.toggle('hint', !!F.guide && this.ok(t)); },
+    mount(t, el) { if (el.task !== t) { el.task = t; const at = (k, r) => `left:${(50 + r * Math.sin(k * Math.PI / 6)).toFixed(1)}%;top:${(59.3 - r * Math.cos(k * Math.PI / 6)).toFixed(1)}%`, ks = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+        const bird = false; el.innerHTML = `<div class="ck-bird">${bird ? `<img src="${A}mon-clockbird.webp" alt="">` : `<img class="ck-holder" src="${A}${F.mn}.webp" style="filter:${F.mf || 'none'}" alt=""><i class="ck-face"></i>`}${ks.map(k => `<b style="${at(k, 17)}">${k}</b>`).join('')}${t.mins ? ks.map(k => `<small style="${at(k, 25.5)}">${k * 5 % 60}</small>`).join('') : ''}<img class="ck-h" src="${A}hand-hour.webp" alt=""><img class="ck-m" src="${A}hand-min.webp" alt=""><svg class="ck-gap" viewBox="0 0 200 200" style="position:absolute;left:49.9%;top:59.3%;width:44.7%;transform:translate(-50%,-50%);overflow:visible"></svg></div>`; }
+      this.hands(t); clearInterval(this.timer); this.timer = setInterval(() => { if (F.task !== t || !el.offsetParent) return clearInterval(this.timer); if (t.hold || F.lesson || F.busy || F.frozen || F.mode || document.hidden || document.getElementById('ov').classList.contains('on')) return; this.tick(t); }, 1200); },
+    gap(t) { const el = document.querySelector('.ck-gap'); if (!el) return; const hr = t.st >= 30, a = hr ? (t.ch % 12 + t.cm / 60) * 30 : t.cm * 6, z = hr ? (t.h % 12 + t.m / 60) * 30 : t.m * 6, sweep = (z - a + 360) % 360 || 360, P = d => `${(100 + 62 * Math.sin(d * Math.PI / 180)).toFixed(1)} ${(100 - 62 * Math.cos(d * Math.PI / 180)).toFixed(1)}`;
+      el.innerHTML = `<path d="M${P(a)} A62 62 0 ${sweep > 180 ? 1 : 0} 1 ${P(z === a ? z - .1 : z)}" fill="none" stroke="#f43f5e" stroke-width="14" stroke-opacity=".75" stroke-linecap="round"/>`; },
+    act(t) { if (t.wait > Date.now()) return; if (this.ok(t)) return fire();
+      t.wait = Date.now() + 2200; t.miss++; t.hold = 1; Kit.tone(180, 0, .2); this.gap(t); { const lost = strike(); say(lost ? '아직이에요! 반격당했어요. 빨간 띠만큼 더!' : '아직이에요! 방패가 막았어요. 빨간 띠만큼 더!'); if (S.hearts <= 0) return faint(); } const b = document.querySelector('.ck-bird'); if (b) b.animate([{ transform: 'none' }, { transform: 'translateY(-14px) rotate(-6deg)' }, { transform: 'translateY(0) rotate(5deg)' }, { transform: 'none' }], 420); if (t.miss === 1) adapt(0);
+      setTimeout(() => { if (F.task !== t) return; t.hold = 0; this.rewind(t); const g = document.querySelector('.ck-gap'); if (g) g.innerHTML = ''; this.hands(t); }, 1800); },
+    draw(t) { return `<button class="ck-btn" data-a="now"><span>지금이야!</span></button>`; },
+  },
+  // ── 도형 방패: 꼭짓점과 변을 하나씩 눌러 세면서 부순다. 원은 누를 곳이 없다 ──
+  verts: {
+    label: '꼭짓점과 변을 모두 눌러요', stage: 'board',
+    mount(t, el) { el.innerHTML = this.board(t); },
+    draw() { return `<button class="ck-btn" data-a="fire">다 됐다!</button>`; },
+    make(o) { const n = o.n[rnd(0, o.n.length - 1)], jit = n >= 5 ? 5 : 14, r0 = n >= 5 ? 78 : 64; let pts, g = 0; /* 변이 짧으면 손가락으로 못 누른다: 가장 짧은 변이 68 이상이 될 때까지 다시 뽑는다 */
+      do { const off = Math.random() * 360; pts = Array.from({ length: n }, (_, i) => { const a = (off + i * 360 / n + rnd(-jit, jit)) * Math.PI / 180, r = rnd(r0, 84); return [+(110 + r * Math.cos(a)).toFixed(1), +(86 + r * .92 * Math.sin(a)).toFixed(1)]; }); }
+      while (g++ < 80 && pts.some((p, i) => Math.hypot(p[0] - pts[(i + 1) % n][0], p[1] - pts[(i + 1) % n][1]) < 68));
+      const V = o.easy ? '뾰족한 곳' : '꼭짓점', E = o.easy ? '곧은 선' : '변'; return { n, pts, v: [], e: [], V, E, easy: o.easy, q: `방패의 ${V}과 ${E}을 모두 눌러요` }; },
+    ok: t => t.v.length === t.n && t.e.length === t.n,
+    why: t => { t.miss = 1; return t.v.length < t.n ? `빨간 곳이 남았어요. ${t.V}을 눌러요` : `빨간 선이 남았어요. ${t.E}을 눌러요`; },
+    auto(t) { t.v = t.pts.map((_, i) => i); t.e = t.pts.map((_, i) => i); },
+    act(t, a, b) { const L = a === 'v' ? t.v : t.e; if (L.includes(+b)) return; L.push(+b); Kit.tone(440 + L.length * 70, 0, .08); if (this.ok(t)) say(`${t.V} ${t.n}개, ${t.E} ${t.n}개 → ${(t.easy ? EASY : SHAPE)[t.n] || SHAPE[t.n]}!`); },
+    hit(t, X, Y) { const svg = document.querySelector('#stage .vt-svg'); if (!svg || !t.n) return null; const r = svg.getBoundingClientRect(); if (X < r.left - 6 || X > r.right + 6 || Y < r.top - 6 || Y > r.bottom + 6) return null;
+      const m = svg.getScreenCTM().inverse(), x = m.a * X + m.c * Y + m.e, y = m.b * X + m.d * Y + m.f, n = t.n, P = t.pts, len = i => Math.hypot(P[i][0] - P[(i + 1) % n][0], P[i][1] - P[(i + 1) % n][1]);
+      let vi = 0, vd = 1e9, ei = 0, ed = 1e9; P.forEach((p, i) => { const d = Math.hypot(p[0] - x, p[1] - y); if (d < vd) { vd = d; vi = i; } const q = P[(i + 1) % n], L2 = len(i) ** 2 || 1, u = Math.max(0, Math.min(1, ((x - p[0]) * (q[0] - p[0]) + (y - p[1]) * (q[1] - p[1])) / L2)), e = Math.hypot(p[0] + u * (q[0] - p[0]) - x, p[1] + u * (q[1] - p[1]) - y); if (e < ed) { ed = e; ei = i; } });
+      const rv = Math.min(26, .25 * Math.min(len(vi), len((vi + n - 1) % n))), vOn = t.v.includes(vi), eOn = t.e.includes(ei), V = ['v', vi], E = ['e', ei];
+      if (vd <= rv) return !vOn ? V : (!eOn && ed <= 34 ? E : []); /* 이미 누른 꼭짓점 위를 또 누르면 곁의 변으로 */
+      if (ed <= 34) return !eOn ? E : (!vOn && vd <= 40 ? V : []);
+      return vd <= 40 && !vOn ? V : []; },
+    board(t) { let s = t.n ? `<polygon points="${t.pts.map(p => p.join(',')).join(' ')}" fill="#7dd3fc" fill-opacity=".85"/>` : `<circle cx="110" cy="86" r="70" fill="#7dd3fc" stroke="#12304f" stroke-width="6"/>`;
+      t.pts.forEach((p, i) => { const q = t.pts[(i + 1) % t.n], on = t.e.includes(i); s += `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${on ? '#fbbf24' : t.miss ? '#ef4444' : '#12304f'}" stroke-width="${on ? 9 : 7}" stroke-linecap="round"/><line data-a="e" data-b="${i}" x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="#0000" stroke-width="34"/>`; });
+      t.pts.forEach((p, i) => { const on = t.v.includes(i); s += `<circle data-a="v" data-b="${i}" cx="${p[0]}" cy="${p[1]}" r="18" fill="#0000"/>${on || t.miss ? `<circle cx="${p[0]}" cy="${p[1]}" r="${on ? 13 : 9}" fill="${on ? '#fb7185' : '#ef4444'}" stroke="#12304f" stroke-width="3" pointer-events="none"/>` : ''}${on ? `<text x="${p[0]}" y="${p[1] + 5}" font-size="14" font-weight="900" text-anchor="middle" fill="#fff" pointer-events="none">${t.v.indexOf(i) + 1}</text>` : ''}`; });
+      return `<svg class="vt-svg" viewBox="-6 -8 232 188">${s}</svg><div class="bk-now">${t.n ? `${t.V} <b>${t.v.length}</b>개 · ${t.E} <b>${t.e.length}</b>개` : '누를 곳이 없어요. 바로 쏴요!'}</div>`; },
+  },
+  // ── 점판: 점을 이어 도형을 직접 만든다 ──
+  geo: {
+    label: '점을 이어 만들어요', stage: 'board',
+    mount(t, el) { el.innerHTML = this.board(t); },
+    draw() { return `<button class="ck-btn" data-a="fire">다 됐다!</button>`; },
+    make(o) { const k = o.k[rnd(0, o.k.length - 1)], nm = (o.easy ? EASY : SHAPE)[k] || SHAPE[k]; return { k, sel: [], G: 4, q: `점 ${k}개를 이어 ${nm}${'세모네모'.includes(nm) ? '를' : '을'} 만들어요` }; },
+    P: (t, i) => [34 + (i % t.G) * 50, 22 + Math.floor(i / t.G) * 44],
+    hull(t) { const ps = t.sel.map(i => this.P(t, i)).sort((a, b) => a[0] - b[0] || a[1] - b[1]), cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), half = arr => { const h = []; arr.forEach(p => { while (h.length > 1 && cr(h[h.length - 2], h[h.length - 1], p) <= 0) h.pop(); h.push(p); }); h.pop(); return h; }; return ps.length < 3 ? ps : half(ps).concat(half(ps.slice().reverse())); },
+    ok(t) { return t.sel.length === t.k && this.hull(t).length === t.k; },
+    why(t) { return t.sel.length < t.k ? `점을 ${t.k}개 골라요. 지금 ${t.sel.length}개예요` : t.sel.length > t.k ? `점이 너무 많아요. ${t.k}개만 남겨요` : '한 줄로 늘어선 점이 있어요. 꺾이게 골라요'; },
+    auto(t) { t.sel = { 3: [0, 3, 13], 4: [0, 3, 15, 12], 5: [1, 7, 15, 12, 4], 6: [1, 2, 7, 14, 13, 4] }[t.k]; },
+    act(t, a, b) { const i = +b, at = t.sel.indexOf(i); at >= 0 ? t.sel.splice(at, 1) : t.sel.push(i); Kit.tone(at >= 0 ? 300 : 500 + t.sel.length * 60, 0, .06); if (this.ok(t)) say(`꼭짓점 ${t.k}개, 변 ${t.k}개 → ${SHAPE[t.k]} 완성!`); },
+    board(t) { const h = this.hull(t); let s = h.length > 1 ? `<polygon points="${h.map(p => p.join(',')).join(' ')}" fill="${this.ok(t) ? '#86efac' : '#7dd3fc'}" fill-opacity=".7" stroke="#12304f" stroke-width="4" stroke-linejoin="round"/>` : '';
+      for (let i = 0; i < t.G * t.G; i++) { const [x, y] = this.P(t, i), on = t.sel.includes(i); s += `<circle data-a="dot" data-b="${i}" cx="${x}" cy="${y}" r="21" fill="#0000"/><circle cx="${x}" cy="${y}" r="${on ? 11 : 7}" fill="${on ? '#fb7185' : '#e2e8f0'}" stroke="#12304f" stroke-width="2.5" pointer-events="none"/>`; }
+      return `<svg class="vt-svg" viewBox="0 0 220 176">${s}</svg><div class="bk-now">고른 점 <b>${t.sel.length}</b>개 / ${t.k}개</div>`; },
+  },
+};
+// ── 자: 수 팻말(37cm, 1m 30cm)을 보고 1m·10cm·1cm 막대를 놓아 길이를 만든다. 놓는 동안 합계는 보이지 않고 '다 됐다' 뒤에 견준다 ──
+const CM = n => n >= 100 ? `${Math.floor(n / 100)}m${n % 100 ? ` ${n % 100}cm` : ''}` : `${n}cm`;
+TOOLS.ruler = { ...TOOLS.blocks, label: '막대 놓기',
+  make(o) { const st = o.step || 1; let n; do n = Math.round(rnd(o.lo, o.hi) / st) * st; while (n % 100 === 0 && o.hi > 100 && !o.whole);
+    const bad = [n + 10, n - 10, n + 1, n - 1, n + 100, n - 100].filter(x => x > 0 && x % st === 0);
+    return { n, d: n, u: o.u, max: o.hi <= 60 ? 60 : 200, build: true, cm: 1, lab: '막대 놓기', built: { 100: 0, 10: 0, 1: 0 }, hist: [], parts: { 100: Math.floor(n / 100), 10: Math.floor(n / 10) % 10, 1: n % 10 }, cards: [n].concat(bad.slice(0, 3)).sort(() => Math.random() - .5), tried: [], q: `${CM(n)}만큼 막대를 놓아요` }; },
+  // 막대는 누른 순서대로 한 줄에 이어 붙고, 길이는 실제 비율 그대로다(1m 막대 = 10cm 막대 10개 길이). 아래 자는 10cm 마다 눈금
+  mount(t, el) { const w = t.wrong, M = t.max, c = { 100: 'm', 10: 't', 1: 'o' }, pc = k => (k / M * 100).toFixed(3);
+    el.innerHTML = `<div class="gl"><div class="gl-ask"><b>${CM(t.n)}</b></div><div class="rl"><div class="rl-line">${t.hist.map(k => `<i class="rl-s ${c[k]}" style="width:${pc(k)}%"></i>`).join('')}</div><div class="rl-base" style="background-size:${pc(10)}% 100%">${M > 100 ? `<em style="left:${pc(100)}%">1m</em><em style="left:100%">2m</em>` : ''}</div></div>${w != null ? `<div class="gl-cmp"><b>${CM(w)}</b></div>` : ''}</div>`; },
+  act(t, a, b) { if (a === 'add' && this.tot(t) + +b > t.max) { say('자가 여기까지예요. 더 놓을 수 없어요'); return; } return TOOLS.blocks.act.call(this, t, a, b); },
+  why(t) { const w = this.tot(t); t.wrong = w; return `내 막대는 ${w ? CM(w) : '0cm'}! ${CM(t.n)}보다 ${w > t.n ? '길어요' : '짧아요'}`; },
+  say: t => `${CM(t.n)} 딱 맞아요!`,
+  draw(t) { const nm = { 100: '1m', 10: '10cm', 1: '1cm' }, c = { 100: 'm', 10: 't', 1: 'o' };
+    return `<div class="bd">${t.u.slice().sort((a, b) => b - a).map(k => `<button class="bd-b rl-b" data-a="add" data-b="${k}"><span class="rl-s ${c[k]}"></span><em>${nm[k]}</em></button>`).join('')}<button class="bd-b del" data-a="del">↩</button><button class="ck-btn" data-a="fire">다 됐다!</button></div>`; },
+};
+// ── 바늘 돌리기: 시계를 읽고 '20분 뒤'가 되도록 긴바늘을 직접 돌린다. 돌리는 동안 시각 글자는 보이지 않고 '다 됐다' 뒤에 견준다 ──
+const DUR = n => n >= 60 ? `${Math.floor(n / 60)}시간${n % 60 ? ` ${n % 60}분` : ''}` : `${n}분`;
+TOOLS.dial = { ...TOOLS.clock, label: '바늘 돌리기',
+  make(o) { const h0 = rnd(1, 11), m0 = o.zero ? 0 : 5 * rnd(0, 11), st = o.step || 5, add = st * rnd(Math.ceil(o.lo / st), Math.floor(o.hi / st)), tot = h0 * 60 + m0 + add;
+    return { ch: h0, cm: m0, s0: h0 * 60 + m0, add, sum: 0, h: Math.floor(tot / 60) % 12 || 12, m: tot % 60, st: 5, mins: 1, u: o.u, hist: [], miss: 0, d: add, dial: 1, q: `${DUR(add)} 뒤로 바늘을 돌려요` }; },
+  set(t) { const tot = t.s0 + t.sum; t.ch = Math.floor(tot / 60) % 12 || 12; t.cm = tot % 60; },
+  mount(t, el) { TOOLS.clock.mount.call(this, t, el); clearInterval(this.timer); if (t.bad) this.gap(t); },
+  ok(t) { return t.sum === t.add; },
+  why(t) { const d = t.sum - t.add; t.bad = 1; return d > 0 ? `${DUR(d)} 더 갔어요!` : `${DUR(-d)} 모자라요!`; },
+  auto(t) { t.sum = t.add; t.hist = [t.add]; this.set(t); },
+  rand(t, wild) { t.hist = []; t.sum = 0; if (wild) { const n = rnd(0, 9); for (let i = 0; i < n; i++) { const k = t.u[rnd(0, t.u.length - 1)]; t.sum += k; t.hist.push(k); } } else { t.sum = Math.max(0, t.add + (Math.random() < .5 ? 5 : -5)); t.hist = [t.sum]; } this.set(t); },
+  act(t, a, b) { t.bad = 0; const g = document.querySelector('.ck-gap'); if (g) g.innerHTML = '';
+    if (a === 'add') { if (t.hist.length >= 24) return; const k = +b; t.sum += k; t.hist.push(k); Kit.tone(k >= 60 ? 330 : k >= 10 ? 440 : 560, 0, .07); this.set(t); this.hands(t); return; }
+    if (a === 'del') { const k = t.hist.pop(); if (k) { t.sum -= k; Kit.tone(260, 0, .06); this.set(t); this.hands(t); } } },
+  draw(t) { return `<div class="bd">${t.u.slice().sort((a, b) => b - a).map(k => `<button class="bd-b dl-b" data-a="add" data-b="${k}">+${DUR(k)}</button>`).join('')}<button class="bd-b del" data-a="del">↩</button><button class="ck-btn" data-a="fire">다 됐다!</button></div>`; },
+};
+if (typeof module !== 'undefined') module.exports = TOOLS;
