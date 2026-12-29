@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>블록 마을</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#2f2850">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#8fd3ff;color:#23304a;touch-action:manipulation}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px}
+header{display:flex;align-items:center;justify-content:space-between;width:min(720px,100%);font-weight:800}
+h1{margin:0;font-size:clamp(24px,6vw,36px)}
+#blk{font-size:26px;background:#fff;border-radius:14px;padding:6px 14px}
+#msg{min-height:28px;font-size:20px;font-weight:700}
+#town{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;width:min(720px,100%);background:#6b4a2b;padding:6px;border-radius:12px}
+.cell{aspect-ratio:1;border:0;padding:0;border-radius:5px;background:#c9ecff;font-size:clamp(20px,6.5vw,46px);line-height:1;display:grid;place-items:center;cursor:pointer}
+.cell.on{box-shadow:inset -5px -5px 0 #0002,inset 5px 5px 0 #fff4}
+#pal{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:min(720px,100%)}
+.pick{width:62px;height:62px;border-radius:12px;border:4px solid #fff;font-size:32px;display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:inset -5px -5px 0 #0002}
+.pick.sel{border-color:#ff4d6d;transform:scale(1.12)}
+.go{font:inherit;font-size:28px;font-weight:800;color:#fff;text-decoration:none;border-radius:20px;padding:18px 34px;background:#6c5ce7;box-shadow:0 7px 0 #4334b8;margin:6px 0 16px}
+.go:active{transform:translateY(4px);box-shadow:0 3px 0 #4334b8}
+</style>
+</head>
+<body>
+<header><h1>🏡 블록 마을</h1><span id="blk"></span></header>
+<div id="msg">블록을 고르고, 땅을 눌러서 놓아요!</div>
+<div id="town"></div>
+<div id="pal"></div>
+<a class="go" href="games/02-adventure/index.html">⚔️ 모험 가서 블록 모으기</a>
+
+<script src="shared/kit.js"></script>
+<script>
+// 블록 종류: [배경색, 그림]
+const T = { g: ['#6abe45', ''], d: ['#9b6a3c', ''], s: ['#9aa0a6', ''], w: ['#3fa9f5', ''], y: ['#ffd84a', ''],
+  t: ['#6abe45', '🌳'], f: ['#6abe45', '🌷'], h: ['#6abe45', '🏠'], a: ['#6abe45', '🐑'], c: ['#6abe45', '🐔'], x: ['#fff', '🧽'] };
+const N = 48, $ = id => document.getElementById(id);
+let town = Kit.get().town || Array(N).fill(''), sel = 'g';
+
+function paint(el, k) {
+  el.className = 'cell' + (k ? ' on' : '');
+  el.style.background = k ? T[k][0] : ''; el.textContent = k ? T[k][1] : '';
+}
+function hud(m) { $('blk').textContent = '🧱 ' + Kit.blocks(); if (m) $('msg').textContent = m; }
+function tap(i, el) {
+  const old = town[i];
+  if (sel === 'x') { if (!old) return; town[i] = ''; Kit.addBlocks(1); Kit.pop(); }
+  else {
+    if (old === sel) return;
+    if (!old && Kit.blocks() < 1) { Kit.no(); hud('블록이 없어요! 모험에서 모아 와요 ⚔️'); Kit.say('블록이 없어요. 모험에서 모아 와요'); return; }
+    if (!old) Kit.addBlocks(-1); // 바꿔 놓기는 공짜
+    town[i] = sel; Kit.pop();
+  }
+  paint(el, town[i]); Kit.set({ town }); hud();
+}
+town.forEach((k, i) => {
+  const el = document.createElement('button'); paint(el, k);
+  el.onclick = () => tap(i, el); $('town').appendChild(el);
+});
+Object.keys(T).forEach(k => {
+  const b = document.createElement('button');
+  b.className = 'pick' + (k === sel ? ' sel' : ''); b.style.background = T[k][0]; b.textContent = T[k][1];
+  b.setAttribute('aria-label', k === 'x' ? '지우개' : '블록');
+  b.onclick = () => { sel = k; document.querySelectorAll('.pick').forEach(p => p.classList.toggle('sel', p === b));
+    hud(k === 'x' ? '지우개: 블록을 누르면 다시 돌려받아요' : '땅을 눌러서 놓아요!'); };
+  $('pal').appendChild(b);
+});
+hud();
+</script>
+<script>if(location.protocol==='https:'&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script>
+</body>
+</html>
