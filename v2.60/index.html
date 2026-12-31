@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script>/* 같은 파일이 게임 주소에서도 뜬다: play.blomath.com·옛 주소의 첫 화면은 게임으로 넘긴다(?p·?lang 값 유지) */if(!/^(www\.)?blomath\.com$/.test(location.hostname)&&location.protocol!=='file:'&&!/^(localhost|127\.)/.test(location.hostname))location.replace('/games/02-adventure/'+location.search+location.hash);</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>블로매스: 수학 블록 모험 — 손으로 움직여 푸는 초등 수학 게임</title>
+<meta name="description" content="초등 1~6학년 수학을 각도기·시계·블록을 직접 움직여 푸는 웹 게임. 광고 없음, 아이는 로그인 없이 브라우저에서 바로.">
+<link rel="canonical" href="https://blomath.com/">
+
+<meta property="og:title" content="블로매스: 수학 블록 모험 — 손으로 움직여 푸는 초등 수학 게임">
+<meta property="og:description" content="초등 1~6학년 수학을 각도기·시계·블록을 직접 움직여 푸는 웹 게임. 광고 없음, 아이는 로그인 없이 브라우저에서 바로.">
+<meta name="theme-color" content="#17132F">
+<meta property="og:image" content="https://blomath.com/logo/final/blomath-share-1200x630.png">
+<link rel="icon" href="/logo/final/blomath-icon-2.svg" type="image/svg+xml">
+<link rel="icon" href="/logo/final/blomath-icon-2-48.png" sizes="48x48">
+<link rel="apple-touch-icon" href="/logo/final/blomath-icon-2-180.png">
+<link rel="preload" href="/fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/app.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": ["VideoGame", "WebApplication"], "name": "블로매스: 수학 블록 모험", "alternateName": ["Blomath", "Blomath: Math Block Adventure", "수학 블록 모험"], "description": "초등 1~6학년 수학을 손으로 조작해 푸는 웹 게임", "inLanguage": "ko", "applicationCategory": "EducationalApplication", "operatingSystem": "Web", "audience": {"@type": "EducationalAudience", "educationalRole": ["parent", "student"]}, "educationalLevel": "초등학교 1~6학년", "url": "https://blomath.com/"}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "몇 학년 아이가 할 수 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "초등 1학년부터 6학년까지 학년마다 층이 따로 있습니다. 처음 열 때 나이를 고르면 맞는 층을 추천하고, 고른 나이는 그 기기에만 저장됩니다."}}, {"@type": "Question", "name": "아이 개인정보를 모으나요?", "acceptedAnswer": {"@type": "Answer", "text": "로그인 없이 놀 때는 서버로 보내는 개인정보가 없고, 진도와 설정은 그 기기에만 저장됩니다. 보호자가 계정을 만들면 보호자 이메일과 아이 별명·진도·플레이한 날짜가 저장됩니다. 실명·학교·전화번호·사진·위치는 묻지 않습니다."}}, {"@type": "Question", "name": "앱을 설치해야 하나요?", "acceptedAnswer": {"@type": "Answer", "text": "설치하지 않습니다. 휴대폰·태블릿·컴퓨터의 브라우저에서 바로 열리고, 한 번 연 뒤에는 인터넷이 끊겨도 이어서 할 수 있습니다."}}, {"@type": "Question", "name": "답을 찍어서 넘어갈 수 있지 않나요?", "acceptedAnswer": {"@type": "Answer", "text": "손으로 푸는 문제에는 고를 보기가 없습니다. 바늘을 돌리거나 열매를 나눠서 답을 직접 만들어야 다음으로 넘어갑니다."}}, {"@type": "Question", "name": "틀리면 어떻게 되나요?", "acceptedAnswer": {"@type": "Answer", "text": "같은 문제에 다시 도전할 수 있습니다."}}, {"@type": "Question", "name": "게임에서 소리가 나나요?", "acceptedAnswer": {"@type": "Answer", "text": "효과음과 배경음악이 나옵니다."}}, {"@type": "Question", "name": "다른 기기에서 이어서 할 수 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "보호자가 계정을 만들면 진도가 저장되어 다른 기기에서 이어집니다. 계정은 보호자만 만들 수 있고, 만들지 않아도 놀 수 있습니다."}}]}</script>
+</head>
+<body>
+<a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-gold focus:px-3 focus:py-2">본문으로 건너뛰기</a>
+
+<main id="main">
+<div class="stage relative overflow-hidden text-paper">
+  <div class="stars pointer-events-none absolute inset-0" aria-hidden="true"></div>
+  <header class=" relative z-20">
+  <div class="wrap flex h-16 items-center justify-between md:h-[72px]">
+    <a href="/" class="flex min-h-[44px] items-center gap-2.5 text-paper">
+      <span class="flex flex-col justify-center gap-[3px] leading-none"><img src="/logo/svg/blomath-a-wordmark-dark.svg" alt="Blomath" data-slot="logo" class="h-[13px] w-auto self-start"><span class="text-[16px] font-bold tracking-[-0.01em]" data-slot="name">수학 블록 모험</span></span>
+    </a>
+    <nav aria-label="주 메뉴" class="flex items-center gap-3 whitespace-nowrap text-[15px] font-medium md:gap-7">
+      <a href="/units/" class="inline-flex min-h-[44px] items-center text-paper/80 hover:text-paper">학년별 단원</a>
+      
+      <a href="https://play.blomath.com/" data-cta="header" class="hidden md:inline-flex min-h-[44px] items-center whitespace-nowrap rounded-xl px-4 text-[14px] font-bold bg-paper text-ink">바로 해 보기</a>
+    </nav>
+  </div>
+</header>
+  <section class="wrap relative grid items-center pb-16 pt-8 md:grid-cols-[1fr_auto] md:gap-24 md:pb-52 md:pt-14" style="padding-bottom:max(10.5rem,var(--pb,0px))">
+    <div><p class="flex flex-wrap items-baseline gap-x-3 gap-y-1"><span data-slot="name" class="text-[22px] font-extrabold text-gold md:text-[26px]" style="text-shadow:0 3px 0 #7A5200">수학 블록 모험</span><span class="text-[13px] font-semibold tracking-[0.06em] text-paper/60">초등 수학 게임</span></p>
+      <h1 class="mt-4 text-[38px] font-bold leading-[1.18] md:text-[64px] md:leading-[1.1]">손으로 움직여 푸는<br>초등 수학</h1>
+      <p class="mt-5 max-w-[30em] text-[17px] leading-[1.7] text-paper/80 md:text-[19px]">각도기를 돌리고, 열매를 똑같이 나누고, 블록을 쌓습니다.<span class="hidden md:inline"> 손으로 직접 움직여 답을 만드는 단계가 중심입니다.</span></p>
+      <div class="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
+        <a href="https://play.blomath.com/" data-cta="hero" class="btn-primary">바로 해 보기 <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11M10.5 5l5 5-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a href="#units" class="btn-quiet hidden text-paper/85 decoration-paper/40 sm:inline-flex">학년별 단원 보기</a>
+      </div>
+      <ul class="mt-6 flex flex-wrap gap-x-5 gap-y-1.5 text-[14px] font-medium text-paper/85 md:text-[15px]"><li class="flex items-center gap-2"><span class="text-gold"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.5 10.5l3.6 3.6 7.4-8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>초등 1~6학년</li><li class="flex items-center gap-2"><span class="text-gold"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.5 10.5l3.6 3.6 7.4-8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>광고 없음</li><li class="flex items-center gap-2"><span class="text-gold"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.5 10.5l3.6 3.6 7.4-8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>아이는 가입 없이 바로</li></ul></div>
+    <div class="relative mx-auto mt-12 w-[270px] md:mt-0 md:w-[330px]">
+        <div class="pointer-events-none absolute bottom-[-150px] left-1/2 w-[190%] -translate-x-1/2 md:bottom-[-185px]"><svg viewBox="0 0 480 400" class="block w-full" aria-hidden="true"><path d="M180.0 180.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#8BDD6E"/><path d="M150.0 195.0l30.0 15.0v30l-30.0 -15.0z" fill="#6A4B3C"/><path d="M210.0 195.0l-30.0 15.0v30l30.0 -15.0z" fill="#553A2E"/><path d="M240.0 180.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#8BDD6E"/><path d="M210.0 195.0l30.0 15.0v30l-30.0 -15.0z" fill="#6A4B3C"/><path d="M270.0 195.0l-30.0 15.0v30l30.0 -15.0z" fill="#553A2E"/><path d="M300.0 180.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#8BDD6E"/><path d="M270.0 195.0l30.0 15.0v30l-30.0 -15.0z" fill="#6A4B3C"/><path d="M330.0 195.0l-30.0 15.0v30l30.0 -15.0z" fill="#553A2E"/><path d="M150.0 195.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#8BDD6E"/><path d="M120.0 210.0l30.0 15.0v30l-30.0 -15.0z" fill="#6A4B3C"/><path d="M180.0 210.0l-30.0 15.0v30l30.0 -15.0z" fill="#553A2E"/><path d="M210.0 195.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#8BDD6E"/><path d="M180.0 210.0l30.0 15.0v30l-30.0 -15.0z" fill="#6A4B3C"/><path d="M240.0 210.0l-30.0 15.0v30l30.0 -15.0z" fill="#553A2E"/><path d="M270.0 195.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#8BDD6E"/><path d="M240.0 210.0l30.0 15.0v30l-30.0 -15.0z" fill="#6A4B3C"/><path d="M300.0 210.0l-30.0 15.0v30l30.0 -15.0z" fill="#553A2E"/><path d="M330.0 195.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#8BDD6E"/><path d="M300.0 210.0l30.0 15.0v30l-30.0 -15.0z" fill="#6A4B3C"/><path d="M360.0 210.0l-30.0 15.0v30l30.0 -15.0z" fill="#553A2E"/><path d="M120.0 210.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#8BDD6E"/><path d="M90.0 225.0l30.0 15.0v30l-30.0 -15.0z" fill="#6A4B3C"/><path d="M150.0 225.0l-30.0 15.0v30l30.0 -15.0z" fill="#553A2E"/><path d="M180.0 210.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#8BDD6E"/><path d="M150.0 225.0l30.0 15.0v30l-30.0 -15.0z" fill="#6A4B3C"/><path d="M210.0 225.0l-30.0 15.0v30l30.0 -15.0z" fill="#553A2E"/><path d="M240.0 210.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#8BDD6E"/><path d="M210.0 225.0l30.0 15.0v30l-30.0 -15.0z" fill="#6A4B3C"/><path d="M270.0 225.0l-30.0 15.0v30l30.0 -15.0z" fill="#553A2E"/><path d="M300.0 210.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#8BDD6E"/><path d="M270.0 225.0l30.0 15.0v30l-30.0 -15.0z" fill="#6A4B3C"/><path d="M330.0 225.0l-30.0 15.0v30l30.0 -15.0z" fill="#553A2E"/><path d="M360.0 210.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#8BDD6E"/><path d="M330.0 225.0l30.0 15.0v30l-30.0 -15.0z" fill="#6A4B3C"/><path d="M390.0 225.0l-30.0 15.0v30l30.0 -15.0z" fill="#553A2E"/><path d="M90.0 225.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#8BDD6E"/><path d="M60.0 240.0l30.0 15.0v30l-30.0 -15.0z" fill="#6A4B3C"/><path d="M120.0 240.0l-30.0 15.0v30l30.0 -15.0z" fill="#553A2E"/><path d="M90.0 195.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#D6C9FF"/><path d="M60.0 210.0l30.0 15.0v30l-30.0 -15.0z" fill="#9A86F5"/><path d="M120.0 210.0l-30.0 15.0v30l30.0 -15.0z" fill="#6D5DE0"/><path d="M150.0 225.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#8BDD6E"/><path d="M120.0 240.0l30.0 15.0v30l-30.0 -15.0z" fill="#6A4B3C"/><path d="M180.0 240.0l-30.0 15.0v30l30.0 -15.0z" fill="#553A2E"/><path d="M210.0 225.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#8BDD6E"/><path d="M180.0 240.0l30.0 15.0v30l-30.0 -15.0z" fill="#6A4B3C"/><path d="M240.0 240.0l-30.0 15.0v30l30.0 -15.0z" fill="#553A2E"/><path d="M270.0 225.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#8BDD6E"/><path d="M240.0 240.0l30.0 15.0v30l-30.0 -15.0z" fill="#6A4B3C"/><path d="M300.0 240.0l-30.0 15.0v30l30.0 -15.0z" fill="#553A2E"/><path d="M330.0 225.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#8BDD6E"/><path d="M300.0 240.0l30.0 15.0v30l-30.0 -15.0z" fill="#6A4B3C"/><path d="M360.0 240.0l-30.0 15.0v30l30.0 -15.0z" fill="#553A2E"/><path d="M390.0 225.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#8BDD6E"/><path d="M360.0 240.0l30.0 15.0v30l-30.0 -15.0z" fill="#6A4B3C"/><path d="M420.0 240.0l-30.0 15.0v30l30.0 -15.0z" fill="#553A2E"/><path d="M390.0 195.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#C9C3E0"/><path d="M360.0 210.0l30.0 15.0v30l-30.0 -15.0z" fill="#928BB5"/><path d="M420.0 210.0l-30.0 15.0v30l30.0 -15.0z" fill="#706990"/><path d="M60.0 240.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#8BDD6E"/><path d="M30.0 255.0l30.0 15.0v30l-30.0 -15.0z" fill="#6A4B3C"/><path d="M90.0 255.0l-30.0 15.0v30l30.0 -15.0z" fill="#553A2E"/><path d="M60.0 210.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#D6C9FF"/><path d="M30.0 225.0l30.0 15.0v30l-30.0 -15.0z" fill="#9A86F5"/><path d="M90.0 225.0l-30.0 15.0v30l30.0 -15.0z" fill="#6D5DE0"/><path d="M60.0 180.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#D6C9FF"/><path d="M30.0 195.0l30.0 15.0v30l-30.0 -15.0z" fill="#9A86F5"/><path d="M90.0 195.0l-30.0 15.0v30l30.0 -15.0z" fill="#6D5DE0"/><path d="M60.0 150.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#D6C9FF"/><path d="M30.0 165.0l30.0 15.0v30l-30.0 -15.0z" fill="#9A86F5"/><path d="M90.0 165.0l-30.0 15.0v30l30.0 -15.0z" fill="#6D5DE0"/><path d="M60.0 120.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#D6C9FF"/><path d="M30.0 135.0l30.0 15.0v30l-30.0 -15.0z" fill="#9A86F5"/><path d="M90.0 135.0l-30.0 15.0v30l30.0 -15.0z" fill="#6D5DE0"/><path d="M120.0 240.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#8BDD6E"/><path d="M90.0 255.0l30.0 15.0v30l-30.0 -15.0z" fill="#6A4B3C"/><path d="M150.0 255.0l-30.0 15.0v30l30.0 -15.0z" fill="#553A2E"/><path d="M180.0 240.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#8BDD6E"/><path d="M150.0 255.0l30.0 15.0v30l-30.0 -15.0z" fill="#6A4B3C"/><path d="M210.0 255.0l-30.0 15.0v30l30.0 -15.0z" fill="#553A2E"/><path d="M240.0 240.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#8BDD6E"/><path d="M210.0 255.0l30.0 15.0v30l-30.0 -15.0z" fill="#6A4B3C"/><path d="M270.0 255.0l-30.0 15.0v30l30.0 -15.0z" fill="#553A2E"/><path d="M300.0 240.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#8BDD6E"/><path d="M270.0 255.0l30.0 15.0v30l-30.0 -15.0z" fill="#6A4B3C"/><path d="M330.0 255.0l-30.0 15.0v30l30.0 -15.0z" fill="#553A2E"/><path d="M360.0 240.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#8BDD6E"/><path d="M330.0 255.0l30.0 15.0v30l-30.0 -15.0z" fill="#6A4B3C"/><path d="M390.0 255.0l-30.0 15.0v30l30.0 -15.0z" fill="#553A2E"/><path d="M420.0 240.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#8BDD6E"/><path d="M390.0 255.0l30.0 15.0v30l-30.0 -15.0z" fill="#6A4B3C"/><path d="M450.0 255.0l-30.0 15.0v30l30.0 -15.0z" fill="#553A2E"/><path d="M420.0 210.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#FFE08A"/><path d="M390.0 225.0l30.0 15.0v30l-30.0 -15.0z" fill="#FFC53D"/><path d="M450.0 225.0l-30.0 15.0v30l30.0 -15.0z" fill="#B97F00"/><path d="M420.0 180.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#FFE08A"/><path d="M390.0 195.0l30.0 15.0v30l-30.0 -15.0z" fill="#FFC53D"/><path d="M450.0 195.0l-30.0 15.0v30l30.0 -15.0z" fill="#B97F00"/><path d="M420.0 150.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#FFE08A"/><path d="M390.0 165.0l30.0 15.0v30l-30.0 -15.0z" fill="#FFC53D"/><path d="M450.0 165.0l-30.0 15.0v30l30.0 -15.0z" fill="#B97F00"/><path d="M90.0 255.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#8BDD6E"/><path d="M60.0 270.0l30.0 15.0v30l-30.0 -15.0z" fill="#6A4B3C"/><path d="M120.0 270.0l-30.0 15.0v30l30.0 -15.0z" fill="#553A2E"/><path d="M90.0 225.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#D6C9FF"/><path d="M60.0 240.0l30.0 15.0v30l-30.0 -15.0z" fill="#9A86F5"/><path d="M120.0 240.0l-30.0 15.0v30l30.0 -15.0z" fill="#6D5DE0"/><path d="M90.0 195.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#D6C9FF"/><path d="M60.0 210.0l30.0 15.0v30l-30.0 -15.0z" fill="#9A86F5"/><path d="M120.0 210.0l-30.0 15.0v30l30.0 -15.0z" fill="#6D5DE0"/><path d="M150.0 255.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#8BDD6E"/><path d="M120.0 270.0l30.0 15.0v30l-30.0 -15.0z" fill="#6A4B3C"/><path d="M180.0 270.0l-30.0 15.0v30l30.0 -15.0z" fill="#553A2E"/><path d="M210.0 255.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#8BDD6E"/><path d="M180.0 270.0l30.0 15.0v30l-30.0 -15.0z" fill="#6A4B3C"/><path d="M240.0 270.0l-30.0 15.0v30l30.0 -15.0z" fill="#553A2E"/><path d="M270.0 255.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#8BDD6E"/><path d="M240.0 270.0l30.0 15.0v30l-30.0 -15.0z" fill="#6A4B3C"/><path d="M300.0 270.0l-30.0 15.0v30l30.0 -15.0z" fill="#553A2E"/><path d="M330.0 255.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#8BDD6E"/><path d="M300.0 270.0l30.0 15.0v30l-30.0 -15.0z" fill="#6A4B3C"/><path d="M360.0 270.0l-30.0 15.0v30l30.0 -15.0z" fill="#553A2E"/><path d="M390.0 255.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#8BDD6E"/><path d="M360.0 270.0l30.0 15.0v30l-30.0 -15.0z" fill="#6A4B3C"/><path d="M420.0 270.0l-30.0 15.0v30l30.0 -15.0z" fill="#553A2E"/><path d="M390.0 225.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#FFE08A"/><path d="M360.0 240.0l30.0 15.0v30l-30.0 -15.0z" fill="#FFC53D"/><path d="M420.0 240.0l-30.0 15.0v30l30.0 -15.0z" fill="#B97F00"/><path d="M390.0 195.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#FFE08A"/><path d="M360.0 210.0l30.0 15.0v30l-30.0 -15.0z" fill="#FFC53D"/><path d="M420.0 210.0l-30.0 15.0v30l30.0 -15.0z" fill="#B97F00"/><path d="M120.0 270.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#8BDD6E"/><path d="M90.0 285.0l30.0 15.0v30l-30.0 -15.0z" fill="#6A4B3C"/><path d="M150.0 285.0l-30.0 15.0v30l30.0 -15.0z" fill="#553A2E"/><path d="M120.0 240.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#C9C3E0"/><path d="M90.0 255.0l30.0 15.0v30l-30.0 -15.0z" fill="#928BB5"/><path d="M150.0 255.0l-30.0 15.0v30l30.0 -15.0z" fill="#706990"/><path d="M180.0 270.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#8BDD6E"/><path d="M150.0 285.0l30.0 15.0v30l-30.0 -15.0z" fill="#6A4B3C"/><path d="M210.0 285.0l-30.0 15.0v30l30.0 -15.0z" fill="#553A2E"/><path d="M240.0 270.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#8BDD6E"/><path d="M210.0 285.0l30.0 15.0v30l-30.0 -15.0z" fill="#6A4B3C"/><path d="M270.0 285.0l-30.0 15.0v30l30.0 -15.0z" fill="#553A2E"/><path d="M300.0 270.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#8BDD6E"/><path d="M270.0 285.0l30.0 15.0v30l-30.0 -15.0z" fill="#6A4B3C"/><path d="M330.0 285.0l-30.0 15.0v30l30.0 -15.0z" fill="#553A2E"/><path d="M360.0 270.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#8BDD6E"/><path d="M330.0 285.0l30.0 15.0v30l-30.0 -15.0z" fill="#6A4B3C"/><path d="M390.0 285.0l-30.0 15.0v30l30.0 -15.0z" fill="#553A2E"/><path d="M360.0 240.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#FFE08A"/><path d="M330.0 255.0l30.0 15.0v30l-30.0 -15.0z" fill="#FFC53D"/><path d="M390.0 255.0l-30.0 15.0v30l30.0 -15.0z" fill="#B97F00"/><path d="M150.0 285.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#8BDD6E"/><path d="M120.0 300.0l30.0 15.0v30l-30.0 -15.0z" fill="#6A4B3C"/><path d="M180.0 300.0l-30.0 15.0v30l30.0 -15.0z" fill="#553A2E"/><path d="M210.0 285.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#8BDD6E"/><path d="M180.0 300.0l30.0 15.0v30l-30.0 -15.0z" fill="#6A4B3C"/><path d="M240.0 300.0l-30.0 15.0v30l30.0 -15.0z" fill="#553A2E"/><path d="M270.0 285.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#8BDD6E"/><path d="M240.0 300.0l30.0 15.0v30l-30.0 -15.0z" fill="#6A4B3C"/><path d="M300.0 300.0l-30.0 15.0v30l30.0 -15.0z" fill="#553A2E"/><path d="M330.0 285.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#8BDD6E"/><path d="M300.0 300.0l30.0 15.0v30l-30.0 -15.0z" fill="#6A4B3C"/><path d="M360.0 300.0l-30.0 15.0v30l30.0 -15.0z" fill="#553A2E"/><path d="M180.0 300.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#8BDD6E"/><path d="M150.0 315.0l30.0 15.0v30l-30.0 -15.0z" fill="#6A4B3C"/><path d="M210.0 315.0l-30.0 15.0v30l30.0 -15.0z" fill="#553A2E"/><path d="M240.0 300.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#8BDD6E"/><path d="M210.0 315.0l30.0 15.0v30l-30.0 -15.0z" fill="#6A4B3C"/><path d="M270.0 315.0l-30.0 15.0v30l30.0 -15.0z" fill="#553A2E"/><path d="M300.0 300.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#8BDD6E"/><path d="M270.0 315.0l30.0 15.0v30l-30.0 -15.0z" fill="#6A4B3C"/><path d="M330.0 315.0l-30.0 15.0v30l30.0 -15.0z" fill="#553A2E"/><path d="M210.0 315.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#8BDD6E"/><path d="M180.0 330.0l30.0 15.0v30l-30.0 -15.0z" fill="#6A4B3C"/><path d="M240.0 330.0l-30.0 15.0v30l30.0 -15.0z" fill="#553A2E"/><path d="M270.0 315.0l30.0 15.0l-30.0 15.0l-30.0 -15.0z" fill="#8BDD6E"/><path d="M240.0 330.0l30.0 15.0v30l-30.0 -15.0z" fill="#6A4B3C"/><path d="M300.0 330.0l-30.0 15.0v30l30.0 -15.0z" fill="#553A2E"/></svg></div>
+        <figure class="relative z-10 text-paper">
+  <div class="phone">
+    <video poster="/media/share-poster.jpg" autoplay preload="metadata" muted loop playsinline width="1080" height="1920" aria-label="3학년 나눗셈 &#x27;똑같이 나눠 주기&#x27;">
+      <source src="/media/share-m.mp4" type="video/mp4" media="(max-width: 767px)">
+      <source src="/media/share.mp4" type="video/mp4">
+    </video>
+  </div>
+  <figcaption class="relative z-10 mx-auto mt-3 w-fit rounded-full bg-night/85 px-3 py-1 text-center text-[13px] text-paper/85">실제 게임 화면 · 3학년 나눗셈 &#x27;똑같이 나눠 주기&#x27;</figcaption>
+</figure>
+      </div>
+  </section>
+</div>
+
+<section class="wrap py-20 md:py-28" aria-label="손으로 푸는 문제">
+  <div class="grid items-center gap-10 md:grid-cols-[1.05fr_1fr] md:gap-16">
+      <div class="order-2 md:order-1"><div class="rounded-3xl bg-night p-5 text-paper md:p-8" data-toy="protractor">
+  <p class="eyebrow !text-paper/60">4학년 각도 · 게임 속 수정 탑 문제를 본떴습니다</p>
+  <p class="mt-2 text-[22px] font-bold leading-snug md:text-[26px]">몬스터는 <span data-target class="text-gold">160</span>°에 있어요.<br>빛 바늘을 끌어서 맞혀요</p>
+  <svg viewBox="-8 0 436 236" class="mt-4 w-full cursor-grab select-none" style="touch-action:none;-webkit-user-select:none;user-select:none" role="slider" tabindex="0" aria-label="빛 바늘 각도" aria-valuemin="0" aria-valuemax="180" aria-valuenow="20" aria-valuetext="20도" data-dial data-cx="210" data-cy="214">
+    <path d="M60 214 A150 150 0 0 1 360 214 Z" fill="#FBF7EF"/>
+    <line x1="346.0" y1="214.0" x2="360.0" y2="214.0" stroke="#1B1733" stroke-width="2" opacity="0.9"/><line x1="352.5" y1="201.5" x2="359.4" y2="200.9" stroke="#1B1733" stroke-width="1" opacity="0.45"/><line x1="343.9" y1="190.4" x2="357.7" y2="188.0" stroke="#1B1733" stroke-width="2" opacity="0.9"/><line x1="348.1" y1="177.0" x2="354.9" y2="175.2" stroke="#1B1733" stroke-width="1" opacity="0.45"/><line x1="337.8" y1="167.5" x2="351.0" y2="162.7" stroke="#1B1733" stroke-width="2" opacity="0.9"/><line x1="339.6" y1="153.6" x2="345.9" y2="150.6" stroke="#1B1733" stroke-width="1" opacity="0.45"/><line x1="327.8" y1="146.0" x2="339.9" y2="139.0" stroke="#1B1733" stroke-width="2" opacity="0.9"/><line x1="327.1" y1="132.0" x2="332.9" y2="128.0" stroke="#1B1733" stroke-width="1" opacity="0.45"/><line x1="314.2" y1="126.6" x2="324.9" y2="117.6" stroke="#1B1733" stroke-width="2" opacity="0.9"/><line x1="311.1" y1="112.9" x2="316.1" y2="107.9" stroke="#1B1733" stroke-width="1" opacity="0.45"/><line x1="297.4" y1="109.8" x2="306.4" y2="99.1" stroke="#1B1733" stroke-width="2" opacity="0.9"/><line x1="292.0" y1="96.9" x2="296.0" y2="91.1" stroke="#1B1733" stroke-width="1" opacity="0.45"/><line x1="278.0" y1="96.2" x2="285.0" y2="84.1" stroke="#1B1733" stroke-width="2" opacity="0.9"/><line x1="270.4" y1="84.4" x2="273.4" y2="78.1" stroke="#1B1733" stroke-width="1" opacity="0.45"/><line x1="256.5" y1="86.2" x2="261.3" y2="73.0" stroke="#1B1733" stroke-width="2" opacity="0.9"/><line x1="247.0" y1="75.9" x2="248.8" y2="69.1" stroke="#1B1733" stroke-width="1" opacity="0.45"/><line x1="233.6" y1="80.1" x2="236.0" y2="66.3" stroke="#1B1733" stroke-width="2" opacity="0.9"/><line x1="222.5" y1="71.5" x2="223.1" y2="64.6" stroke="#1B1733" stroke-width="1" opacity="0.45"/><line x1="210.0" y1="78.0" x2="210.0" y2="64.0" stroke="#1B1733" stroke-width="2" opacity="0.9"/><line x1="197.5" y1="71.5" x2="196.9" y2="64.6" stroke="#1B1733" stroke-width="1" opacity="0.45"/><line x1="186.4" y1="80.1" x2="184.0" y2="66.3" stroke="#1B1733" stroke-width="2" opacity="0.9"/><line x1="173.0" y1="75.9" x2="171.2" y2="69.1" stroke="#1B1733" stroke-width="1" opacity="0.45"/><line x1="163.5" y1="86.2" x2="158.7" y2="73.0" stroke="#1B1733" stroke-width="2" opacity="0.9"/><line x1="149.6" y1="84.4" x2="146.6" y2="78.1" stroke="#1B1733" stroke-width="1" opacity="0.45"/><line x1="142.0" y1="96.2" x2="135.0" y2="84.1" stroke="#1B1733" stroke-width="2" opacity="0.9"/><line x1="128.0" y1="96.9" x2="124.0" y2="91.1" stroke="#1B1733" stroke-width="1" opacity="0.45"/><line x1="122.6" y1="109.8" x2="113.6" y2="99.1" stroke="#1B1733" stroke-width="2" opacity="0.9"/><line x1="108.9" y1="112.9" x2="103.9" y2="107.9" stroke="#1B1733" stroke-width="1" opacity="0.45"/><line x1="105.8" y1="126.6" x2="95.1" y2="117.6" stroke="#1B1733" stroke-width="2" opacity="0.9"/><line x1="92.9" y1="132.0" x2="87.1" y2="128.0" stroke="#1B1733" stroke-width="1" opacity="0.45"/><line x1="92.2" y1="146.0" x2="80.1" y2="139.0" stroke="#1B1733" stroke-width="2" opacity="0.9"/><line x1="80.4" y1="153.6" x2="74.1" y2="150.6" stroke="#1B1733" stroke-width="1" opacity="0.45"/><line x1="82.2" y1="167.5" x2="69.0" y2="162.7" stroke="#1B1733" stroke-width="2" opacity="0.9"/><line x1="71.9" y1="177.0" x2="65.1" y2="175.2" stroke="#1B1733" stroke-width="1" opacity="0.45"/><line x1="76.1" y1="190.4" x2="62.3" y2="188.0" stroke="#1B1733" stroke-width="2" opacity="0.9"/><line x1="67.5" y1="201.5" x2="60.6" y2="200.9" stroke="#1B1733" stroke-width="1" opacity="0.45"/><line x1="74.0" y1="214.0" x2="60.0" y2="214.0" stroke="#1B1733" stroke-width="2" opacity="0.9"/>
+    <text x="330.0" y="208.0" text-anchor="middle" font-size="14" font-weight="700" fill="#1B1733">0</text><text x="313.9" y="159.0" text-anchor="middle" font-size="14" font-weight="700" fill="#1B1733">30</text><text x="270.0" y="115.1" text-anchor="middle" font-size="14" font-weight="700" fill="#1B1733">60</text><text x="210.0" y="99.0" text-anchor="middle" font-size="14" font-weight="700" fill="#1B1733">90</text><text x="150.0" y="115.1" text-anchor="middle" font-size="14" font-weight="700" fill="#1B1733">120</text><text x="106.1" y="159.0" text-anchor="middle" font-size="14" font-weight="700" fill="#1B1733">150</text><text x="90.0" y="208.0" text-anchor="middle" font-size="14" font-weight="700" fill="#1B1733">180</text>
+    <g data-monster style="transform-box:view-box;transform-origin:210px 214px;transform:rotate(-160deg);transition:opacity .3s">
+      <g transform="translate(382 214)"><g data-monster-body style="transition:transform .3s">
+        <rect x="-15" y="-15" width="30" height="30" rx="6" fill="#9A86F5"/><rect x="-15" y="5" width="30" height="10" rx="5" fill="#6D5DE0"/>
+        <circle cx="-5" cy="-3" r="3.2" fill="#17132F"/><circle cx="6" cy="-3" r="3.2" fill="#17132F"/>
+      </g></g>
+    </g>
+    <g data-needle style="transform-box:view-box;transform-origin:210px 214px;transform:rotate(-20deg)">
+      <line x1="210" y1="214" x2="382" y2="214" stroke="#FFC53D" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="382" cy="214" r="12" fill="#FFC53D" stroke="#17132F" stroke-width="3"/>
+    </g>
+    <circle cx="210" cy="214" r="10" fill="#1B1733" stroke="#FBF7EF" stroke-width="3"/>
+  </svg>
+  <button type="button" data-fire class="btn-primary mt-4 w-full">이 각도로 쏘기</button>
+  <p data-say aria-live="polite" class="mt-4 min-h-[52px] text-[15px] leading-relaxed text-paper/80">노란 바늘 끝을 잡고 끌어 보세요. 키보드는 좌우 화살표로 5°씩 움직입니다.</p>
+</div></div>
+      <div class="order-1 md:order-2">
+        <p class="eyebrow">부모님도 한 번</p>
+        <h2 class="h2 mt-3">설명 대신<br>한 번 돌려 보세요</h2>
+        <p class="lead mt-5">게임 속 4학년 각도 문제를 본떠 만들었습니다. 답을 고르는 보기가 없어서, 각도기 눈금을 읽고 바늘을 그 자리까지 돌려야 합니다.</p>
+        <p class="lead mt-3">아이는 이 동작으로 몬스터를 향해 빛을 쏩니다.</p>
+      </div>
+    </div>
+  <div class="mt-16 grid gap-10 md:mt-24 md:grid-cols-[1fr_264px_264px] md:items-start md:gap-8">
+      <div class="md:self-center">
+        <h3 class="text-[24px] font-bold leading-snug md:text-[28px]">단원이 바뀌면<br>손에 쥐는 도구가 바뀝니다</h3>
+        <p class="lead mt-4">시계, 자, 비커, 각도기, 분수 막대. 교실에서 쓰는 도구를 화면 안에서 직접 움직입니다.</p>
+        <a href="/units/" class="btn-quiet mt-3">단원별 도구 전체 보기 <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11M10.5 5l5 5-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </div>
+      <div class="rail rail-js -mx-5 flex snap-x scroll-px-5 gap-4 overflow-x-auto px-5 md:contents" role="region" tabindex="0" aria-label="도구 화면 두 장, 옆으로 넘겨 봅니다">
+      <figure class="w-[250px] shrink-0 snap-start md:w-auto">
+  <div class="shot"><img src="/media/08-tool-clock.jpg" alt="시계탑: 시계 바늘을 돌려 6시 20분을 맞추는 화면" width="828" height="1792" loading="lazy" class="block w-full"></div>
+  <figcaption class="mt-3 text-[14px] leading-snug text-muted"><b class="text-ink">2학년 시각과 시간</b> · 분침을 돌려 시각 맞추기</figcaption>
+</figure>
+      <figure class="w-[250px] shrink-0 snap-start md:mt-16 md:w-auto">
+  <div class="shot"><img src="/media/05-tool-pack.jpg" alt="상자에 담기: 열매 57개를 7개씩 상자에 담는 화면" width="828" height="1792" loading="lazy" class="block w-full"></div>
+  <figcaption class="mt-3 text-[14px] leading-snug text-muted"><b class="text-ink">3학년 나눗셈</b> · 상자에 담고 남는 수 세기</figcaption>
+</figure>
+      </div>
+    </div>
+</section>
+
+<section id="units" class="bg-sand py-20 md:py-28">
+  <div class="wrap grid gap-10 md:grid-cols-[320px_1fr] md:gap-16">
+    <div>
+      <p class="eyebrow">무엇을 배우나</p>
+      <h2 class="h2 mt-3">학년마다<br>배우는 단원</h2>
+      <p class="lead mt-5">단원마다 게임 속 장소가 하나씩 있습니다. 학년을 누르면 단원별로 바로 들어가는 길이 나옵니다.</p>
+    </div>
+    <div><div class="border-t-2 border-ink"><a href="/units/#g1" class="grid min-h-[60px] grid-cols-[4.5rem_1fr_auto] items-center gap-x-3 border-b border-line py-3 hover:bg-paper/60"><b class="text-[18px]">1학년</b><span class="text-[16px] text-ink/80">수만큼 쌓기, 뛰어 세기, 몇 시, 세모와 네모</span><span class="text-ink/50"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11M10.5 5l5 5-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a><a href="/units/#g2" class="grid min-h-[60px] grid-cols-[4.5rem_1fr_auto] items-center gap-x-3 border-b border-line py-3 hover:bg-paper/60"><b class="text-[18px]">2학년</b><span class="text-[16px] text-ink/80">받아올림·받아내림, 구구단의 뜻, 시각과 시간, 길이 재기, 세 자리 수</span><span class="text-ink/50"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11M10.5 5l5 5-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a><a href="/units/#g3" class="grid min-h-[60px] grid-cols-[4.5rem_1fr_auto] items-center gap-x-3 border-b border-line py-3 hover:bg-paper/60"><b class="text-[18px]">3학년</b><span class="text-[16px] text-ink/80">나눗셈, 소수, 들이, 세 자리 수의 덧셈</span><span class="text-ink/50"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11M10.5 5l5 5-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a><a href="/units/#g4" class="grid min-h-[60px] grid-cols-[4.5rem_1fr_auto] items-center gap-x-3 border-b border-line py-3 hover:bg-paper/60"><b class="text-[18px]">4학년</b><span class="text-[16px] text-ink/80">각도, 분수, 큰 수의 곱셈, 큰 수</span><span class="text-ink/50"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11M10.5 5l5 5-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a><a href="/units/#g5" class="grid min-h-[60px] grid-cols-[4.5rem_1fr_auto] items-center gap-x-3 border-b border-line py-3 hover:bg-paper/60"><b class="text-[18px]">5학년</b><span class="text-[16px] text-ink/80">혼합 계산, 크기가 같은 분수, 넓이</span><span class="text-ink/50"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11M10.5 5l5 5-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a><a href="/units/#g6" class="grid min-h-[60px] grid-cols-[4.5rem_1fr_auto] items-center gap-x-3 border-b border-line py-3 hover:bg-paper/60"><b class="text-[18px]">6학년</b><span class="text-[16px] text-ink/80">백분율</span><span class="text-ink/50"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11M10.5 5l5 5-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></div>
+      <p class="mt-5 text-[14px] text-muted">덧셈·뺄셈 같은 계산 단원은 숫자 조각을 모아 맞히는 싸움으로 익힙니다.</p>
+    </div>
+  </div>
+</section>
+
+<section class="stage relative overflow-hidden py-20 text-paper md:py-28" aria-label="게임 장면">
+  <div class="wrap">
+    <p class="eyebrow !text-paper/60">게임 장면</p>
+    <h2 class="h2 mt-3">공부로 시작해서<br>모험으로 이어집니다</h2>
+    <div class="mt-5 flex items-end justify-between gap-6">
+      <p class="lead max-w-[34em] !text-paper/75">문제를 풀면 몬스터가 쓰러지고, 블록이 모이고, 갇힌 친구가 풀려납니다. 아이가 다음 방을 열고 싶어 하는 까닭입니다.</p>
+      <div class="hidden shrink-0 gap-2 md:flex" data-rail-nav hidden>
+        <button type="button" data-rail-prev aria-label="앞 화면 보기" class="rail-btn"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button type="button" data-rail-next aria-label="다음 화면 보기" class="rail-btn"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+    </div>
+  </div>
+  <ul data-rail class="rail mt-10 flex snap-x gap-5 overflow-x-auto" style="padding-inline:max(1.25rem,calc((100vw - 1120px)/2 + 2rem));scroll-padding-inline:max(1.25rem,calc((100vw - 1120px)/2 + 2rem))" role="region" tabindex="0" aria-label="게임 화면 모음, 옆으로 넘겨 봅니다"><li class="w-[240px] shrink-0 snap-start md:w-[264px]">
+        <div class="shot !border-[#0D0A20]"><img src="/media/01-map-floor1.jpg" alt="1학년 층 지도" width="828" height="1792" loading="lazy" class="block w-full"></div>
+        <p class="mt-3 text-[14px] text-paper/75">학년마다 한 층, 단원마다 한 장소</p></li><li class="w-[240px] shrink-0 snap-start md:w-[264px]">
+        <div class="shot !border-[#0D0A20]"><img src="/media/03-fight.jpg" alt="숫자 조각으로 싸우는 화면" width="828" height="1792" loading="lazy" class="block w-full"></div>
+        <p class="mt-3 text-[14px] text-paper/75">숫자 조각을 모아 체력과 똑같이 맞히기</p></li><li class="w-[240px] shrink-0 snap-start md:w-[264px]">
+        <div class="shot !border-[#0D0A20]"><img src="/media/04-boss.jpg" alt="대장 몬스터와 싸우는 화면" width="828" height="1792" loading="lazy" class="block w-full"></div>
+        <p class="mt-3 text-[14px] text-paper/75">장소 끝에서 만나는 대장</p></li><li class="w-[240px] shrink-0 snap-start md:w-[264px]">
+        <div class="shot !border-[#0D0A20]"><img src="/media/09-gear.jpg" alt="장비를 키우는 화면" width="828" height="1792" loading="lazy" class="block w-full"></div>
+        <p class="mt-3 text-[14px] text-paper/75">모은 블록으로 장비 키우기</p></li><li class="w-[240px] shrink-0 snap-start md:w-[264px]">
+        <div class="shot !border-[#0D0A20]"><img src="/media/10-friends.jpg" alt="구한 친구들이 모인 화면" width="828" height="1792" loading="lazy" class="block w-full"></div>
+        <p class="mt-3 text-[14px] text-paper/75">문제를 풀어 구하는 친구 12명</p></li></ul>
+</section>
+
+<section id="full" class="bg-sand py-20 md:py-28">
+  <div class="wrap grid gap-8 md:grid-cols-[360px_1fr] md:gap-20">
+    <div>
+      <p class="eyebrow">정식판</p>
+      <h2 class="h2 mt-3">정식판을<br>준비하고 있습니다</h2>
+    </div>
+    <div>
+      <p class="max-w-[34em] text-[17px] leading-[1.8] md:text-[18px]">지금 공개된 보통 단계는 무료입니다. 정식판은 같은 장소의 더 어려운 단계를 여는 판으로, 한 번만 구매하는 방식으로 준비하고 있습니다. 구독과 게임 안 광고는 넣지 않습니다. 가격과 출시 시점은 정해지면 이 자리에 올립니다.</p>
+      <a href="https://play.blomath.com/" data-cta="full" class="btn-primary mt-8">무료로 먼저 해 보기 <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11M10.5 5l5 5-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<section class="wrap grid gap-12 py-20 md:grid-cols-[360px_1fr] md:gap-20 md:py-28">
+  <div>
+    <p class="eyebrow">부모가 묻는 것</p>
+    <h2 class="h2 mt-3">아이 화면에<br>없는 것</h2>
+    <ul class="mt-8 space-y-5"><li class="flex items-start gap-3"><span class="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-ink text-gold"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.5 10.5l3.6 3.6 7.4-8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b class="block text-[17px]">광고 없음</b><span class="text-[15px] text-ink/70">아이 화면에 광고가 뜨지 않습니다.</span></span></li><li class="flex items-start gap-3"><span class="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-ink text-gold"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.5 10.5l3.6 3.6 7.4-8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b class="block text-[17px]">아이 로그인 없음</b><span class="text-[15px] text-ink/70">주소를 열면 바로 시작합니다.</span></span></li><li class="flex items-start gap-3"><span class="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-ink text-gold"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.5 10.5l3.6 3.6 7.4-8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b class="block text-[17px]">가입 없이 놀면 기기에만 저장</b><span class="text-[15px] text-ink/70">보호자가 계정을 만들 때만 보호자 이메일과 아이 별명·진도·플레이한 날짜가 서버에 저장됩니다.</span></span></li></ul>
+    <a href="/privacy/" class="btn-quiet mt-6">개인정보 처리방침 <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11M10.5 5l5 5-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  </div>
+  <div class="border-t-2 border-ink"><details class="group border-b border-line">
+  <summary class="flex min-h-[64px] cursor-pointer list-none items-center justify-between gap-4 py-4 text-[18px] font-semibold">몇 학년 아이가 할 수 있나요?<span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-sand text-[20px] leading-none transition-transform group-open:rotate-45" aria-hidden="true">+</span></summary>
+  <p class="pb-6 pr-10 text-[16px] leading-[1.75] text-ink/80">초등 1학년부터 6학년까지 학년마다 층이 따로 있습니다. 처음 열 때 나이를 고르면 맞는 층을 추천하고, 고른 나이는 그 기기에만 저장됩니다.</p>
+</details><details class="group border-b border-line">
+  <summary class="flex min-h-[64px] cursor-pointer list-none items-center justify-between gap-4 py-4 text-[18px] font-semibold">아이 개인정보를 모으나요?<span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-sand text-[20px] leading-none transition-transform group-open:rotate-45" aria-hidden="true">+</span></summary>
+  <p class="pb-6 pr-10 text-[16px] leading-[1.75] text-ink/80">로그인 없이 놀 때는 서버로 보내는 개인정보가 없고, 진도와 설정은 그 기기에만 저장됩니다. 보호자가 계정을 만들면 보호자 이메일과 아이 별명·진도·플레이한 날짜가 저장됩니다. 실명·학교·전화번호·사진·위치는 묻지 않습니다.</p>
+</details><details class="group border-b border-line">
+  <summary class="flex min-h-[64px] cursor-pointer list-none items-center justify-between gap-4 py-4 text-[18px] font-semibold">앱을 설치해야 하나요?<span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-sand text-[20px] leading-none transition-transform group-open:rotate-45" aria-hidden="true">+</span></summary>
+  <p class="pb-6 pr-10 text-[16px] leading-[1.75] text-ink/80">설치하지 않습니다. 휴대폰·태블릿·컴퓨터의 브라우저에서 바로 열리고, 한 번 연 뒤에는 인터넷이 끊겨도 이어서 할 수 있습니다.</p>
+</details><details class="group border-b border-line">
+  <summary class="flex min-h-[64px] cursor-pointer list-none items-center justify-between gap-4 py-4 text-[18px] font-semibold">답을 찍어서 넘어갈 수 있지 않나요?<span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-sand text-[20px] leading-none transition-transform group-open:rotate-45" aria-hidden="true">+</span></summary>
+  <p class="pb-6 pr-10 text-[16px] leading-[1.75] text-ink/80">손으로 푸는 문제에는 고를 보기가 없습니다. 바늘을 돌리거나 열매를 나눠서 답을 직접 만들어야 다음으로 넘어갑니다.</p>
+</details><details class="group border-b border-line">
+  <summary class="flex min-h-[64px] cursor-pointer list-none items-center justify-between gap-4 py-4 text-[18px] font-semibold">틀리면 어떻게 되나요?<span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-sand text-[20px] leading-none transition-transform group-open:rotate-45" aria-hidden="true">+</span></summary>
+  <p class="pb-6 pr-10 text-[16px] leading-[1.75] text-ink/80">같은 문제에 다시 도전할 수 있습니다.</p>
+</details><details class="group border-b border-line">
+  <summary class="flex min-h-[64px] cursor-pointer list-none items-center justify-between gap-4 py-4 text-[18px] font-semibold">게임에서 소리가 나나요?<span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-sand text-[20px] leading-none transition-transform group-open:rotate-45" aria-hidden="true">+</span></summary>
+  <p class="pb-6 pr-10 text-[16px] leading-[1.75] text-ink/80">효과음과 배경음악이 나옵니다.</p>
+</details><details class="group border-b border-line">
+  <summary class="flex min-h-[64px] cursor-pointer list-none items-center justify-between gap-4 py-4 text-[18px] font-semibold">다른 기기에서 이어서 할 수 있나요?<span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-sand text-[20px] leading-none transition-transform group-open:rotate-45" aria-hidden="true">+</span></summary>
+  <p class="pb-6 pr-10 text-[16px] leading-[1.75] text-ink/80">보호자가 계정을 만들면 진도가 저장되어 다른 기기에서 이어집니다. 계정은 보호자만 만들 수 있고, 만들지 않아도 놀 수 있습니다.</p>
+</details>
+    
+  </div>
+</section>
+
+<section class="stage relative overflow-hidden text-paper">
+  <div class="stars pointer-events-none absolute inset-0" aria-hidden="true"></div>
+  <div class="wrap relative grid items-end gap-10 pt-20 md:grid-cols-[1fr_300px] md:pt-24">
+    <div class="pb-4 md:pb-24">
+      <h2 class="text-[32px] font-bold leading-[1.2] md:text-[48px]">아이 학년 층부터<br>열어 보세요</h2>
+      <p class="mt-4 max-w-[28em] text-[17px] leading-[1.7] text-paper/80">설치도 가입도 없이 브라우저에서 바로 열립니다.</p>
+      <a href="https://play.blomath.com/" data-cta="bottom" class="btn-primary mt-8">바로 해 보기 <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11M10.5 5l5 5-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+    <div class="mx-auto h-[300px] w-[250px] overflow-hidden md:h-[380px] md:w-[300px]" aria-hidden="true">
+      <div class="phone !rounded-b-none !border-b-0"><img src="/media/02-map-floor4.jpg" alt="" width="828" height="1792" loading="lazy" style="object-position:top"></div>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="bg-night text-paper/70">
+  <div class="wrap flex flex-col gap-6 py-10 text-[14px] md:flex-row md:items-center md:justify-between">
+    <div class="flex items-center gap-2.5 text-paper">
+      <span class="flex flex-col justify-center gap-[3px] leading-none"><img src="/logo/svg/blomath-a-wordmark-dark.svg" alt="Blomath" data-slot="logo" class="h-[13px] w-auto self-start"><span class="text-[16px] font-bold tracking-[-0.01em]" data-slot="name">수학 블록 모험</span></span>
+      <span class="font-normal text-paper/60" data-slot="operator">운영 유니크스타트</span>
+    </div>
+    <nav aria-label="바닥 메뉴" class="flex flex-wrap gap-x-6 gap-y-1">
+      <a class="inline-flex min-h-[44px] items-center hover:text-paper" href="/units/">학년별 단원</a>
+      
+      <a class="inline-flex min-h-[44px] items-center hover:text-paper" href="/privacy/">개인정보 처리방침</a>
+      <a class="inline-flex min-h-[44px] items-center hover:text-paper" href="/privacy/#contact">만든 곳·문의</a>
+      
+    </nav>
+  </div>
+</footer>
+<script src="/app.js" defer></script>
+</body></html>
