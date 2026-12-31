@@ -1,0 +1,460 @@
+/* 보호자 계정·진도 이어 하기 (webbuilder-kidsgame, 설계: docs/superpowers/specs/2026-12-28-account-design.md)
+   게임 쪽 연결: window.Account = { init(S, save), onSave(S), isAdmin(), isPaid(), open(), hit(name, place), notify() } · 게임이 읽는 값 S.qa · S.paid
+   - 계정이 없거나 오프라인이어도 게임은 그대로 돈다. 여기서 나는 오류는 전부 삼킨다.
+   - 기기 저장: localStorage 'kidsgame.acct' = { token, email, admin, pid, nick }. 진도는 지금처럼 'kidsgame.v1'.g02
+   - 슈퍼 어드민은 서버가 로그인 계정으로 판정한 값만 믿는다(S.qa). 올리는 진도·받은 진도에서 qa 는 뺀다. */
+(() => {
+  const API = window.ACCOUNT_API || 'https://block-adventure-api.migkjy.workers.dev';
+  const AK = 'kidsgame.acct', GK = 'kidsgame.v1', OK = 'kidsgame.owner', MK = 'kidsgame.min', WAIT = 60000; // 진도는 1분에 한 번까지 + 화면 떠날 때(회장 12/30 쓰기 줄이기)
+  let S0 = null, save0 = () => {}, timer = 0, lastSent = '', lastMin = '', act = 0, ticking = false, swapping = false, reloading = false;
+  const rd = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
+  const wr = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  let st = rd(AK);
+  const keep = () => wr(AK, st);
+  const authed = () => !!st.token;
+  // 이 기기 진도가 어느 아이 것인지(로그아웃·세션 만료 뒤에도 남긴다 — 형제 진도 덮어쓰기 방지)
+  const owner = () => { try { return localStorage.getItem(OK) || null; } catch (e) { return null; } };
+  const setOwner = id => { try { id ? localStorage.setItem(OK, id) : localStorage.removeItem(OK); } catch (e) {} };
+
+  async function req(method, path, json, opt = {}) {
+    const ac = new AbortController(), t = setTimeout(() => ac.abort(), 9000);
+    const headers = {};
+    if (st.token) headers.authorization = 'Bearer ' + st.token;
+    if (json !== undefined) headers['content-type'] = 'application/json';
+    try {
+      const r = await fetch(API + path, { method, headers, body: json === undefined ? undefined : JSON.stringify(json), signal: ac.signal, keepalive: !!opt.keepalive });
+      let body = null; try { body = await r.json(); } catch (e) {}
+      if (r.status === 401 && st.token && path !== '/account') dropLocal(); // 세션이 끝났으면 로그아웃 상태로
+      return { status: r.status, body: body || {} };
+    } finally { clearTimeout(t); }
+  }
+
+  const clean = s => { const c = JSON.parse(JSON.stringify(s || {})); delete c.qa; delete c.paid; return c; }; // 열림 값은 서버 판정만
+  const fpOf = d => (d && +d.fp) || 0;
+  // S.qa(검수)·S.paid(정식판)는 서버가 판정한 계정 값으로만 켠다. 오프라인이면 마지막 판정(st)을 쓴다
+  function setQa() {
+    if (!S0) return false;
+    const qa = authed() && st.admin ? 1 : 0, paid = authed() && (st.paid || st.admin) ? 1 : 0;
+    if ((S0.qa ? 1 : 0) === qa && (S0.paid ? 1 : 0) === paid) return false;
+    S0.qa = qa; S0.paid = paid; try { save0(); } catch (e) {}
+    return true;
+  }
+  function dropLocal() { st = {}; keep(); lastSent = ''; setQa(); }
+
+  // 기기 진도를 바꿔 끼운다: 지금 것은 g02.bak 로 한 번 남기고 새로 고침
+  function swapIn(data) {
+    swapping = true; clearTimeout(timer);
+    if (st.reloadAfter) { delete st.reloadAfter; keep(); } // 어차피 새로 고친다
+    const o = rd(GK);
+    if (o.g02) { o['g02.bak'] = o.g02; const ow = owner(); if (ow) o['g02.bak.' + ow] = o.g02; } // 아이별 칸에도 남겨 다음 바꿔 끼우기에 덮이지 않게
+    o.g02 = Object.assign(clean(data), authed() && st.admin ? { qa: 1 } : {}, authed() && (st.paid || st.admin) ? { paid: 1 } : {});
+    wr(GK, o); setOwner(st.pid);
+    try { sessionStorage.setItem('ka.swap', String(Date.now())); } catch (e) {}
+    location.reload();
+  }
+
+  // 플레이 분: 화면이 보이고 1분 안에 조작이 있던 시간만 15초 단위로 센다. 아이·날짜(KST)별, 날짜가 바뀌면 0부터
+  const kday = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+  const todayMin = () => { const m = rd(MK); return m.day === kday() ? Math.floor(((m.by || {})[st.pid] || 0) / 60) : 0; };
+  function tick() {
+    if (!authed() || !st.pid || document.visibilityState !== 'visible' || Date.now() - act > 60000) return;
+    const m = rd(MK), d = kday();
+    if (m.day !== d) { m.day = d; m.by = {}; }
+    m.by = m.by || {}; m.by[st.pid] = (m.by[st.pid] || 0) + 15; wr(MK, m);
+  }
+
+  // 방문→첫 판 익명 횟수: 이름·들어온 경로·장소만(쿠키·기기 식별값 없음). sendBeacon = 미리 묻기 없는 요청 1건, 실패는 버린다
+  let visited = false, started = false, ntfPlace = ''; // ntfPlace = 알림을 부른 게임 화면 자리(서버가 boss·lock·floor·parent 만 받는다)
+  const hitSrc = () => { try { const t = srcTag(); if (t) sessionStorage.setItem('ka.src', t); return t || sessionStorage.getItem('ka.src') || ''; } catch (e) { return ''; } };
+  // 시험에서는 보내지 않는다: 자동 브라우저(navigator.webdriver) · 로컬 주소인데 시험 서버(ACCOUNT_API)를 안 준 경우. 앱판(appassets)은 보낸다 — kids-game 12/30
+  const testRun = () => { try { return !!navigator.webdriver || (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && !window.ACCOUNT_API); } catch (e) { return true; } };
+  function hit(name, place) {
+    if (testRun()) return;
+    try {
+      const b = JSON.stringify({ name, src: hitSrc(), place: typeof place === 'string' ? place.slice(0, 40) : '' });
+      if (!(navigator.sendBeacon && navigator.sendBeacon(API + '/hit', new Blob([b], { type: 'text/plain' })))) fetch(API + '/hit', { method: 'POST', body: b, keepalive: true, headers: { 'content-type': 'text/plain' } }).catch(() => {});
+    } catch (e) {}
+  }
+
+  /* 기기별 플레이(0007, kids-game 12/31): 이 기기 무작위 ID 로 날짜별 플레이 분·가장 긴 연속 분·도달·연 날·들어온 경로만.
+     이름·연락처 없음, 로그인과 무관(어드민 로그인 기기는 안 보냄). 열 때 1번 · 보이는 동안 5분마다(바뀐 것만) · 화면을 떠날 때. */
+  const DK = 'kidsgame.dev', RUN_GAP = 300000;
+  let dv = rd(DK), devSent = '', reportFlag = 0;
+  const devId = () => { if (!/^[0-9a-f]{32}$/.test(dv.id || '')) { const a = new Uint8Array(16); crypto.getRandomValues(a); dv.id = [...a].map(x => x.toString(16).padStart(2, '0')).join(''); wr(DK, dv); } return dv.id; };
+  function devDay() { // 날짜가 바뀌면 어제 것을 마지막으로 한 번 보내고(서버는 오늘·어제만 받는다) 0 부터
+    const d = kday(); if (dv.day === d) return;
+    if (dv.day && dv.sec && !testRun() && !(authed() && st.admin)) try { fetch(API + '/dev', { method: 'POST', body: JSON.stringify({ d: devId(), day: dv.day, min: Math.floor(dv.sec / 60), run: Math.floor((dv.max || 0) / 60), src: hitSrc() || 'direct', ...reach() }), keepalive: true, headers: { 'content-type': 'text/plain' } }).catch(() => {}); } catch (e) {}
+    dv.day = d; dv.sec = 0; dv.run = 0; dv.max = 0; dv.days = (dv.days || 0) + 1; wr(DK, dv);
+  }
+  function devTick() { // 15초마다: 화면이 보이고 1분 안에 조작이 있었으면 15초 더함. 5분 넘게 쉬었으면 연속이 끊긴다
+    if (document.visibilityState !== 'visible' || Date.now() - act > 60000) return;
+    dv = rd(DK); devDay();
+    const t = Date.now(); if (t - (dv.last || 0) < 14000) return; // 다른 탭이 방금 셌다(두 탭이 보여도 한 번만)
+    if (t - (dv.last || 0) > RUN_GAP) dv.run = 0;
+    dv.sec = (dv.sec || 0) + 15; dv.run = (dv.run || 0) + 15; dv.max = Math.max(dv.max || 0, dv.run); dv.last = t; wr(DK, dv);
+  }
+  function reach() { // 가장 멀리 간 팩: 단계 → 깬 레벨 수 순
+    let best = { pack: '', lvl: 0, tier: 0 }; const cl = (S0 && S0.cl) || {}, tm = (S0 && S0.tmax) || {};
+    for (const id of new Set([...Object.keys(cl), ...Object.keys(tm)])) {
+      const lvl = Object.keys(cl[id] || {}).length, tier = Math.min(3, Math.max(0, Math.floor(+tm[id] || 0)));
+      if (tier * 1000 + lvl > best.tier * 1000 + best.lvl) best = { pack: id, lvl, tier };
+    }
+    return best;
+  }
+  function devSend(force, card) {
+    if (testRun() || (authed() && st.admin)) return;
+    try {
+      dv = rd(DK); devDay(); // 다른 탭이 쓴 최신 값으로
+      const b = { d: devId(), day: dv.day, min: Math.floor((dv.sec || 0) / 60), run: Math.floor((dv.max || 0) / 60), src: hitSrc() || 'direct', ...reach() };
+      const k = JSON.stringify(b); if (!force && !card && k === devSent) return; devSent = k;
+      if (card) b.card = 1;
+      fetch(API + '/dev', { method: 'POST', body: JSON.stringify(b), keepalive: true, headers: { 'content-type': 'text/plain' } })
+        .then(r => r.json()).then(j => { reportFlag = j && j.report ? 1 : 0; }).catch(() => {});
+    } catch (e) {}
+  }
+
+  async function push(keepalive) {
+    if (!authed() || !st.pid || !S0 || swapping) return null;
+    if (owner() && owner() !== st.pid) return null; // 다른 아이 진도는 올리지 않는다
+    const data = clean(S0), body = JSON.stringify({ fp: fpOf(data), data }), min = todayMin(), mk = st.pid + kday(), m0 = lastMin.startsWith(mk + ':') ? +lastMin.slice(mk.length + 1) : 0;
+    if (body === lastSent && min - m0 < (keepalive ? 1 : 5)) return null; // 진도도 같고 분도 거의 그대로면 안 올린다(쓰기 줄이기)
+    const was = [lastSent, lastMin]; lastSent = body; lastMin = mk + ':' + min; // 먼저 적어 둔다 — 떠날 때 pagehide·visibilitychange 가 겹쳐도 1번만
+    const big = keepalive && body.length >= 60000; // keepalive 본문 상한(64KB) — 크면 떠날 때는 분만 보낸다(진도는 다음에 열 때 올라감)
+    if (big) lastSent = was[0];
+    let r;
+    try { r = await req('PUT', `/profiles/${st.pid}/progress`, big ? { min, end: true } : { fp: fpOf(data), data, min, end: !!keepalive }, { keepalive }); }
+    catch (e) { [lastSent, lastMin] = was; throw e; }
+    if (r.status === 200) { if (!big) setOwner(st.pid); } else [lastSent, lastMin] = was;
+    if (r.status === 404) { st.pid = null; st.nick = null; keep(); }
+    return r;
+  }
+  const pushQuiet = k => push(k).catch(() => {});
+
+  // 시작할 때: 서버 쪽이 더 많이 진행했으면 받아 오고, 아니면 기기 것을 올린다
+  async function pull() {
+    if (!authed() || !st.pid || !S0) return;
+    const r = await req('GET', `/profiles/${st.pid}/progress`);
+    if (r.status === 404) { st.pid = null; st.nick = null; keep(); return; }
+    if (r.status !== 200) return;
+    let recent = 0; try { recent = +sessionStorage.getItem('ka.swap') || 0; } catch (e) {}
+    if (Date.now() - recent <= 15000) { lastSent = JSON.stringify({ fp: r.body.fp, data: r.body.data }); return; }
+    const mine = !owner() || owner() === st.pid;
+    if (r.body.data && (!mine || fpOf(r.body.data) > fpOf(S0))) return swapIn(r.body.data);
+    if (!mine) return swapIn({ fp: 0 });
+    const data = clean(S0);
+    if (r.body.data && JSON.stringify(data) === JSON.stringify(r.body.data)) { lastSent = JSON.stringify({ fp: fpOf(data), data }); return; } // 같으면 쓰지 않는다
+    await push();
+  }
+
+  async function refresh() {
+    const r = await req('GET', '/me');
+    if (r.status !== 200) return null;
+    st.email = r.body.email; st.admin = !!r.body.admin; st.paid = !!r.body.paid; st.notify = r.body.notify || null;
+    if (st.pid && !r.body.profiles.some(p => p.id === st.pid)) { st.pid = null; st.nick = null; }
+    keep();
+    if (setQa() && S0) { reloading = true; location.reload(); } // 어드민·정식판 판정이 바뀌었으면 캠프를 다시 그린다
+    return r.body;
+  }
+
+  // 검수 링크(회장 12/29): 주소 끝 #qa=<키> 로 열면 검수 전용 어드민으로 로그인 → 아이가 없으면 '검수' 프로필 → 새로 고침
+  function qaKey() {
+    // # 뒤에만 받는다(# 뒤는 서버·접속 기록에 남지 않는다)
+    const m = /(?:^#|&)qa=([0-9a-f]{32,128})(?=&|$)/i.exec(location.hash);
+    if (!m) return null;
+    try { // 키는 바로 주소창·방문 기록에서 지운다
+      const u = new URL(location.href);
+      u.hash = u.hash.replace(/(^#|&)qa=[0-9a-f]+/i, '$1').replace(/^#&/, '#').replace(/&$/, '').replace(/^#$/, '');
+      history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+    } catch (e) {}
+    return m[1];
+  }
+  async function qaLogin(key) {
+    const r = await req('POST', '/qa-link', { key });
+    if (r.status === 200 && authed()) { await pushQuiet(); await req('POST', '/logout').catch(() => {}); } // 다른 계정으로 하던 것은 올리고 그 세션은 끝낸다
+    if (r.status !== 200) return false;
+    st = { token: r.body.token, email: r.body.user.email, admin: !!r.body.user.admin, paid: !!r.body.user.paid, pid: null, nick: null }; keep(); lastSent = '';
+    setQa();
+    const me = await req('GET', '/me');
+    let p = me.status === 200 && me.body.profiles[0], fresh = false;
+    if (!p) { const c = await req('POST', '/profiles', { nick: '검수' }); if (c.status !== 201) { location.reload(); return true; } p = c.body; fresh = true; }
+    st.reloadAfter = 1; keep();
+    await choose(p, fresh);
+    return true;
+  }
+
+  const Account = {
+    init(S, save) {
+      S0 = S; save0 = save || (() => {});
+      try { setQa(); } catch (e) {}
+      const k = (() => { try { return qaKey(); } catch (e) { return null; } })();
+      if (k) { // 실패하면(틀린 키·끊긴 인터넷) 평소처럼 이어 간다
+        const back = () => { if (st.reloadAfter) { delete st.reloadAfter; keep(); } Account.init(S, save); };
+        qaLogin(k).then(ok => { if (!ok) back(); }, back); return;
+      }
+      const ss = (k, v) => { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} return null; };
+      const tag = (() => { try { return payTag(); } catch (e) { return null; } })() || ss('ka.pay');
+      if (tag) ss('ka.pay', tag); // 판정이 바뀌어 새로 고쳐도 결과 한 줄은 보이게
+      if (!visited) { visited = true; hit('visit', ''); devSend(true); } // 한 번 열 때 1회(검수 링크로 init 을 다시 불러도 1회) · 기기 연 날
+      if (!ticking) { // 나중에 로그인해도 돌도록 로그인 여부와 무관하게 한 번 건다(안에서 로그인·아이를 확인)
+        ticking = true;
+        addEventListener('pagehide', () => { pushQuiet(true); devSend(false); });
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { pushQuiet(true); devSend(false); } });
+        ['pointerdown', 'keydown', 'touchstart'].forEach(e => addEventListener(e, () => { act = Date.now(); }, { capture: true, passive: true }));
+        setInterval(() => { tick(); devTick(); }, 15000);
+        setInterval(() => { if (document.visibilityState === 'visible') devSend(false); }, 300000);
+      }
+      if (!authed()) { ss('ka.pay', null); return; }
+      refresh().then(me => {
+        if (reloading) return;
+        if (tag) { ss('ka.pay', null); try { ui(undefined, PAYMSG[tag]); } catch (e) {} } // 결과를 보호자 화면에 한 줄로
+        return me && pull();
+      }).catch(() => {});
+    },
+    onSave(S) {
+      if (S) S0 = S;
+      if (!authed() || !st.pid || swapping) return;
+      if (!timer) timer = setTimeout(() => { timer = 0; pushQuiet(false); }, WAIT); // 미루지 않고 1분에 한 번(계속 저장해도 1분 뒤엔 올라간다)
+    },
+    hit(name, place) { if (name === 'start') started = true; if (['visit', 'start', 'ask', 'show', 'gate'].includes(name)) hit(name, place); }, // 게임: enter() 'start' · 부모님께 'ask'·'show'·'gate' (place = boss·lock·floor·parent)
+    notify(place) { ntfPlace = typeof place === 'string' ? place : ''; try { ui('notify'); } catch (e) {} }, // 정식판이 나오면 알려 주세요(부모 확인 뒤). 계정 없으면 가입부터
+    isAdmin() { return authed() && !!st.admin; },
+    isPaid() { return authed() && !!(st.paid || st.admin); }, // 정식판(어려움·악몽·지옥). 게임 잠금 = S.paid || S.qa
+    open() { try { ui(); } catch (e) {} },
+    _state: () => ({ ...st, token: st.token ? '***' : null }), // 시험용(토큰 값은 내보내지 않음)
+  };
+  window.Account = Account;
+
+  /* ---------- 보호자 화면 ---------- */
+  const ERR = { email_taken: '이미 가입된 이메일이에요', bad_email: '이메일을 다시 확인해 주세요', bad_password: '비밀번호는 8자 이상이에요', need_agree: '동의에 체크해 주세요', bad_login: '이메일 또는 비밀번호가 달라요', locked: '여러 번 틀려서 15분 동안 잠겼어요', max_profiles: '아이는 3명까지 만들 수 있어요', bad_nick: '별명은 1~12자로 써 주세요' };
+  const say = r => ERR[r && r.body && r.body.error] || '잠시 뒤 다시 해 주세요';
+  const el = (tag, props = {}, kids = []) => { const e = Object.assign(document.createElement(tag), props); for (const k of [].concat(kids)) if (k != null) e.append(k); return e; };
+
+  function css() {
+    if (document.getElementById('ka-css')) return;
+    document.head.append(el('style', { id: 'ka-css', textContent: `
+.ka-wrap{position:fixed;inset:0;z-index:90;background:#0d0a1ccc;display:grid;place-items:center;padding:16px;font-family:inherit}
+.ka{width:min(100%,380px);max-height:100%;overflow:auto;background:#221d38;color:#fff;border-radius:20px;padding:18px 16px 16px;box-shadow:0 6px 0 #15112a,inset 0 1px 0 #ffffff22;position:relative}
+.ka h2{margin:0 0 12px;font-size:20px;color:#ffe27a;text-align:center}
+.ka p{margin:4px 0 10px;font-size:14px;opacity:.85;text-align:center}
+.ka input{display:block;width:100%;box-sizing:border-box;margin:0 0 10px;padding:12px 14px;font-size:17px;border-radius:12px;border:2px solid #4a4272;background:#15112a;color:#fff;user-select:text;-webkit-user-select:text}
+.ka label{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:2px 0 12px;line-height:1.35}
+.ka label input{width:22px;height:22px;margin:0;flex:none}
+.ka button{display:block;width:100%;min-height:52px;margin:0 0 10px;border:0;border-radius:14px;font:inherit;font-size:17px;font-weight:900;color:#fff;background:linear-gradient(#8f7dff,#5b45d6);box-shadow:0 4px 0 #2c1f7a}
+.ka button:active{transform:translateY(3px);box-shadow:0 1px 0 #2c1f7a}
+.ka button.ka-sub{background:linear-gradient(#3a335c,#2c2648);box-shadow:0 3px 0 #1c1736;font-size:15px;min-height:46px;color:#d8d2ff}
+.ka button.ka-on{background:linear-gradient(#ffe27a,#ffb02e);box-shadow:0 4px 0 #b87a00;color:#3a2a00}
+.ka .ka-x{position:absolute;right:10px;top:10px;width:44px;min-height:44px;margin:0;padding:0;font-size:20px;background:#3a335c;box-shadow:none}
+.ka .ka-tabs{display:flex;gap:8px;margin:0 46px 12px 0}.ka .ka-tabs button{margin:0}
+.ka .ka-row{display:flex;gap:6px}.ka .ka-row button{margin-bottom:10px}.ka .ka-row .ka-sub{flex:0 0 76px}
+.ka .ka-msg{min-height:20px;color:#ffb4c4;font-size:14px;text-align:center;margin:0 0 8px}
+.ka .ka-fine{font-size:12.5px;opacity:.7;line-height:1.45}.ka .ka-paid{color:#ffd23f;font-weight:900;opacity:1}
+.ka h3{font-size:15px;margin:14px 0 6px}.ka .ka-t{width:100%;border-collapse:collapse;font-size:13.5px;margin-bottom:6px}.ka .ka-t th,.ka .ka-t td{padding:3px 6px;border-bottom:1px solid #ffffff22;text-align:right}.ka .ka-t th:first-child,.ka .ka-t td:first-child{text-align:left}
+.ka .ka-tag{display:inline-block;background:#ffd23f;color:#3a2a00;border-radius:99px;padding:1px 8px;font-size:12px;font-weight:900;margin-left:6px}` }));
+  }
+
+  function ui(view, note) {
+    css();
+    document.querySelector('.ka-wrap')?.remove();
+    const box = el('div', { className: 'ka' });
+    const wrap = el('div', { className: 'ka-wrap' }, box);
+    wrap.addEventListener('click', e => { if (e.target === wrap) wrap.remove(); });
+    box.append(el('button', { className: 'ka-x', textContent: '✕', ariaLabel: '닫기', onclick: () => wrap.remove() }));
+    const msg = el('div', { className: 'ka-msg', textContent: note || '' });
+    const busy = async (btn, fn) => { if (btn.disabled) return; btn.disabled = true; msg.textContent = ''; try { await fn(); } catch (e) { msg.textContent = '인터넷 연결을 확인해 주세요'; } finally { btn.disabled = false; } };
+    document.body.append(wrap);
+    if (!authed()) return logInView(box, msg, busy, view === 'signup' || view === 'notify', view === 'notify' || view === 'nlogin');
+    if (view === 'notify') return notifyView(box, msg, busy);
+    if (view === 'stats' && st.admin) return statsView(box, msg);
+    return homeView(box, msg, busy);
+  }
+
+  // 슈퍼 어드민 이용 숫자(서버가 어드민 판정). 열 때 한 번만 받아 온다 — 자동 새로고침 없음
+  async function statsView(box, msg) {
+    box.append(el('h2', { textContent: '이용 숫자' }), msg);
+    const back = el('button', { className: 'ka-sub', textContent: '← 보호자 화면', onclick: () => ui() });
+    let r; try { r = await req('GET', '/admin/stats'); } catch (e) { r = null; }
+    if (!r || r.status !== 200) { msg.textContent = r ? say(r) : '인터넷 연결을 확인해 주세요'; box.append(back); return; }
+    const d = r.body, T = ['보통', '어려움', '악몽', '지옥'], pct = x => x.eligible ? `${Math.round(x.back / x.eligible * 100)}% (${x.back}/${x.eligible})` : '아직 없음';
+    const names = (() => { try { return Object.fromEntries(PACKS.map(q => [q.id, q.name])); } catch (e) { return {}; } })(); /* 게임 전역 PACKS */
+    const row = (...c) => el('tr', {}, c.map(x => el('td', { textContent: String(x) })));
+    const table = (head, rows) => el('table', { className: 'ka-t' }, [el('tr', {}, head.map(x => el('th', { textContent: x }))), ...rows]);
+    const sec = (t, ...c) => box.append(el('h3', { textContent: t }), ...c);
+    const dvc = d.devices || {}, rate = (a, b) => b ? `${Math.round(a / b * 100)}%` : '-';
+    sec('기기(로그인 무관)', el('p', { textContent: `누적 기기 ${dvc.total || 0} · 오늘 새 기기 ${dvc.new || 0} · 오늘 연 기기 ${dvc.open || 0} (플레이 ${dvc.play || 0}) · 주간 재방문 기기 ${dvc.back7 || 0}` }),
+      el('p', { textContent: `오늘 평균 플레이 ${dvc.avg_min || 0}분 · 가장 긴 연속 평균 ${dvc.avg_run || 0}분 (최고 ${dvc.max_run || 0}분) · 리포트 카드 ${dvc.card || 0} → 등록 ${dvc.reg || 0} (${rate(dvc.reg || 0, dvc.card || 0)})` }),
+      (dvc.by_src || []).length ? table(['경로', '기기', '7일 재방문', '7일 평균 분', '카드', '등록'], dvc.by_src.map(x => row(x.src, x.devices, x.back7, x.min7 ?? '-', x.card, x.reg))) : el('span'));
+    sec('가정·아이', el('p', { textContent: `가정 ${d.families} · 아이 ${d.kids} · 새 가입 오늘 ${d.signups.day} · 7일 ${d.signups.d7} · 30일 ${d.signups.d30}` }));
+    const hv = d.hits, rt = (a, b) => b ? `${Math.round(a / b * 100)}%` : '-';
+    sec('오늘 방문 → 첫 판', el('p', { textContent: `방문 ${hv.visit} → 첫 판 ${hv.start} (${rt(hv.start, hv.visit)}) · 로그인 무관` }),
+      hv.by_src.length ? table(['경로', '방문', '첫 판'], hv.by_src.map(x => row(x.src || '(표시 없음)', x.visit, x.start))) : el('span'));
+    const PL = { boss: '대장 앞', lock: '잠긴 단계', floor: '층 끝', parent: '보호자 단추', '-': '(자리 없음)' };
+    sec('오늘 부모님께 → 알림', el('p', { textContent: `물어보기 ${hv.ask || 0} → 보여 주기 ${hv.show || 0} → 부모 확인 ${hv.gate || 0} → 알림 신청 ${hv.notify || 0} · 지금 알림 받는 가정 ${d.notify_on || 0}` }),
+      (hv.ask_by || []).length ? table(['자리', '물어보기', '보여 주기', '부모 확인', '알림'], hv.ask_by.map(x => row(PL[x.place] || x.place, x.ask, x.show, x.gate, x.notify))) : el('span'),
+      el('p', { className: 'ka-fine', textContent: `오늘 가입 첫 판 전 ${(hv.signup_by || {}).pre || 0} · 첫 판 뒤 ${(hv.signup_by || {}).post || 0}` }));
+    const CT = { header: '맨 위', hero: '첫 화면', full: '정식판 구역', bottom: '맨 아래', other: '그 밖' }, cb = hv.cta_by || {};
+    sec('오늘 랜딩(blomath.com)', el('p', { textContent: `열람 ${hv.land || 0} → 정식판 구역 봄 ${hv.land_full || 0} · 게임 단추 누름 ${hv.land_cta || 0} (${rt(hv.land_cta || 0, hv.land || 0)})` }),
+      (hv.land_cta || 0) ? el('p', { className: 'ka-fine', textContent: Object.keys(CT).filter(k => cb[k]).map(k => `${CT[k]} ${cb[k]}`).join(' · ') }) : el('span'));
+    sec('하루 플레이(최근 30일)', d.days.length ? table(['날짜', '아이', '1명당 분'], d.days.map(x => row(x.day.slice(5), x.kids, x.avg_min))) : el('p', { textContent: '아직 없음' }));
+    sec('다시 온 아이', el('p', { textContent: `1일 안 ${pct(d.return.d1)} · 7일 안 ${pct(d.return.d7)} · 30일 안 ${pct(d.return.d30)}` }));
+    const packs = Object.entries(d.packs);
+    sec('도달(아이 수)', packs.length ? table(['곳', ...T], packs.map(([id, p]) => row(names[id] || id, ...p.tiers))) : el('p', { textContent: '아직 없음' }),
+      ...packs.map(([id, p]) => el('p', { className: 'ka-fine', textContent: `${names[id] || id} 보통 층: ` + p.levels.map((n, i) => `${i + 1}층 ${n}`).join(' · ') })));
+    sec('들어온 경로(가정)', d.sources.length ? table(['경로', '가정'], d.sources.map(x => row(x.src || '(표시 없음)', x.n))) : el('p', { textContent: '아직 없음' }));
+    let dl; try { dl = await req('GET', '/admin/daily'); } catch (e) { dl = null; }
+    const dd = dl && dl.status === 200 ? dl.body.days : [];
+    sec('매일 기록(00:05 에 전날 것)', dd.length ? table(['날짜', '가정', '아이', '플레이', '분', '기기', '재방문', '기기 분', '랜딩', '단추', '방문', '첫 판'], dd.slice(0, 14).map(x => row(x.day.slice(5), x.families, x.kids, x.play.kids, x.play.avg_min, x.devices?.open ?? '-', x.devices?.back7 ?? '-', x.devices?.avg_min ?? '-', x.hits.land ?? '-', x.hits.land_cta ?? '-', x.hits.visit, x.hits.start))) : el('p', { textContent: '아직 없음(첫 기록은 오늘 밤 00:05)' }));
+    const csv = el('button', { className: 'ka-sub', textContent: '매일 기록 CSV 받기' });
+    csv.onclick = async () => { try { const r = await fetch(API + '/admin/daily.csv', { headers: { authorization: 'Bearer ' + st.token } }); if (!r.ok) throw 0; const a = el('a', { href: URL.createObjectURL(await r.blob()), download: 'block-adventure-daily.csv' }); document.body.append(a); a.click(); a.remove(); } catch (e) { msg.textContent = '받지 못했어요'; } };
+    if (dd.length) box.append(csv);
+    box.append(el('p', { className: 'ka-fine', textContent: '어드민 계정과 그 아이는 빠져 있어요. 로그인 안 한 이용은 방문·첫 판 횟수만 있어요(아이 정보 없음).' }), back);
+  }
+
+  // ntf = '정식판 알림' 흐름: 가입에 [선택] 소식 받기 체크를 더하고, 로그인하면 알림 화면으로 간다
+  function logInView(box, msg, busy, isSignup, ntf) {
+    box.append(el('div', { className: 'ka-tabs' }, [
+      el('button', { className: isSignup ? 'ka-sub' : 'ka-on', textContent: '로그인', onclick: () => ui(ntf ? 'nlogin' : 'login') }),
+      el('button', { className: isSignup ? 'ka-on' : 'ka-sub', textContent: '가입', onclick: () => ui(ntf ? 'notify' : 'signup') }),
+    ]));
+    box.append(el('p', { textContent: ntf ? (isSignup ? '보호자 계정을 만들고 정식판 소식을 받아요. 아이 진도도 다른 기기에서 이어서 할 수 있어요.' : '로그인하고 정식판 소식을 신청해요') : isSignup ? '보호자 이메일로 만들어요. 아이 진도를 다른 기기에서도 이어서 할 수 있어요.' : '보호자 계정으로 로그인해요' }));
+    const email = el('input', { type: 'email', placeholder: '이메일', autocomplete: 'email', inputMode: 'email' });
+    const pw = el('input', { type: 'password', placeholder: isSignup ? '비밀번호 (8자 이상)' : '비밀번호', autocomplete: isSignup ? 'new-password' : 'current-password' });
+    box.append(email, pw);
+    const agree = el('input', { type: 'checkbox' });
+    if (isSignup) box.append(el('label', {}, [agree, el('span', { textContent: '[필수] 보호자 본인이며 이용약관·개인정보 처리방침에 동의해요' })]));
+    const ad = el('input', { type: 'checkbox' }); // 기본 해제 — 가입과 따로 고른다
+    if (isSignup && ntf) box.append(el('label', {}, [ad, el('span', { textContent: '[선택] 정식판 출시·할인 소식을 이메일로 받을게요 (광고성 정보)' })]));
+    box.append(msg);
+    const go = el('button', { textContent: isSignup ? '가입하기' : '로그인' });
+    go.onclick = () => busy(go, async () => {
+      const r = isSignup
+        ? await req('POST', '/signup', { email: email.value, password: pw.value, agree: agree.checked, src: srcTag(), ad: ntf ? ad.checked : false, place: ntfPlace, first: started || fpOf(S0 ? clean(S0) : clean(rd(GK).g02)) > 0 ? 'post' : 'pre' })
+        : await req('POST', '/login', { email: email.value, password: pw.value });
+      if (r.status !== 200 && r.status !== 201) { msg.textContent = say(r); return; }
+      st = { token: r.body.token, email: r.body.user.email, admin: !!r.body.user.admin, paid: !!r.body.user.paid, notify: r.body.user.notify || null, pid: null, nick: null }; keep(); lastSent = '';
+      if (setQa()) { /* 어드민이면 열림이 바로 보이게 아이 고르기 뒤 새로 고침 */ st.reloadAfter = 1; keep(); }
+      if (ntf && isSignup && st.notify) return ui(undefined, notifyDone(st.notify)); // 처리 결과를 바로 알린다
+      ui(ntf ? 'notify' : undefined);
+    });
+    box.append(go);
+  }
+  // 수신 동의·철회 처리 결과(보낸 곳·날짜·내용)를 화면에 한 줄로
+  const ymd = d => d ? `${+d.slice(5, 7)}월 ${+d.slice(8, 10)}일` : '';
+  const notifyDone = d => `${ymd(d)} 정식판 소식 받기를 신청했어요 (보내는 곳: 유니크스타트)`;
+  async function notifyView(box, msg, busy) {
+    box.append(el('h2', { textContent: '정식판 소식' }), el('p', { textContent: st.email || '' }));
+    try { await refresh(); } catch (e) {}
+    if (st.notify) { box.append(el('p', { className: 'ka-paid', textContent: `${ymd(st.notify)}부터 소식을 받고 있어요` }), msg, el('button', { textContent: '좋아요', onclick: () => finish() })); return; }
+    const ad = el('input', { type: 'checkbox' }); // 기본 해제
+    box.append(el('label', {}, [ad, el('span', { textContent: '[선택] 정식판 출시·할인 소식을 이메일로 받을게요 (광고성 정보)' })]), msg);
+    const go = el('button', { textContent: '알림 신청하기' });
+    go.onclick = () => busy(go, async () => {
+      if (!ad.checked) { msg.textContent = '받기에 체크해 주세요'; return; }
+      const r = await req('POST', '/notify', { on: true, place: ntfPlace });
+      if (r.status !== 200) { msg.textContent = say(r); return; }
+      st.notify = r.body.notify; keep(); ui(undefined, notifyDone(r.body.notify));
+    });
+    box.append(go, el('button', { className: 'ka-sub', textContent: '다음에 할게요', onclick: () => finish() }));
+  }
+  function srcTag() { try { const m = /[?&](?:src|utm_source)=([a-z0-9_-]{1,40})/i.exec(location.search); return m ? m[1] : undefined; } catch (e) { return undefined; } }
+
+  async function homeView(box, msg, busy) {
+    box.append(el('h2', {}, ['보호자', st.admin ? el('span', { className: 'ka-tag', textContent: '검수' }) : null]));
+    box.append(el('p', { textContent: st.email || '' }));
+    const list = el('div'); box.append(el('p', { textContent: '어느 아이가 할까요?' }), list, msg);
+    let me = null;
+    try { me = await refresh(); } catch (e) {}
+    if (!me) { msg.textContent = '인터넷 연결을 확인해 주세요'; }
+    const profiles = (me && me.profiles) || [];
+    for (const p of profiles) {
+      const pick = el('button', { className: p.id === st.pid ? 'ka-on' : '', textContent: p.nick + (p.id === st.pid ? ' (지금)' : '') });
+      pick.onclick = () => busy(pick, () => choose(p));
+      const ren = el('button', { className: 'ka-sub', textContent: '이름' });
+      ren.onclick = () => { const v = prompt('새 별명', p.nick); if (v != null) busy(ren, async () => { const r = await req('PATCH', `/profiles/${p.id}`, { nick: v }); if (r.status !== 200) msg.textContent = say(r); else { if (p.id === st.pid) { st.nick = v.trim(); keep(); } ui(); } }); };
+      list.append(el('div', { className: 'ka-row' }, [pick, ren]));
+    }
+    if (profiles.length < 3 && me) {
+      const nick = el('input', { placeholder: '아이 별명 (12자까지)', maxLength: 12 });
+      const add = el('button', { className: 'ka-sub', textContent: '+ 아이 추가' });
+      add.onclick = () => busy(add, async () => {
+        const r = await req('POST', '/profiles', { nick: nick.value });
+        if (r.status !== 201) { msg.textContent = say(r); return; }
+        await choose(r.body, true);
+      });
+      box.append(nick, add);
+    }
+    if (me && profiles.length) {
+      const del = el('button', { className: 'ka-sub', textContent: '아이 지우기' });
+      del.onclick = () => {
+        const n = prompt('지울 아이 별명을 그대로 써 주세요');
+        const p = profiles.find(x => x.nick === (n || '').trim()); if (!p) return;
+        busy(del, async () => { const r = await req('DELETE', `/profiles/${p.id}`); if (r.status !== 200) msg.textContent = say(r); else { if (p.id === st.pid) { st.pid = null; st.nick = null; keep(); } ui(); } });
+      };
+      box.append(del);
+    }
+    if (me && me.paid) box.append(el('p', { className: 'ka-paid', textContent: '정식판 · 어려움·악몽·지옥이 열려 있어요' }));
+    else if (me && me.pay && me.pay.on && !window.APP_SHELL) { /* 안드로이드 앱판(window.APP_SHELL)은 웹 결제 단추를 보이지 않는다 — appbuilder-kidsgame android-wrap 589a15c */
+      const buy = el('button', { textContent: `정식판 열기 · ${Number(me.pay.price).toLocaleString('ko-KR')}원` });
+      buy.onclick = () => busy(buy, () => buyKcp(msg));
+      box.append(el('p', { textContent: '한 번 사면 이 계정의 아이 모두 어려움·악몽·지옥을 할 수 있어요' }), buy,
+        el('p', { className: 'ka-fine', textContent: '디지털 콘텐츠라 결제 뒤 위 단계를 한 번이라도 하면 환불이 제한돼요. 하기 전에는 7일 안에 환불할 수 있어요.' }));
+    }
+    if (me) { // 정식판 소식: 켜져 있으면 끄기(철회), 꺼져 있으면 신청 화면으로
+      const nt = el('button', { className: 'ka-sub', textContent: me.notify ? '정식판 소식 그만 받기' : '정식판 소식 받기' });
+      nt.onclick = () => me.notify ? busy(nt, async () => { const r = await req('POST', '/notify', { on: false }); if (r.status !== 200) { msg.textContent = say(r); return; } st.notify = null; keep(); ui(undefined, `${ymd(kday())} 정식판 소식 받기를 그만뒀어요 (보내는 곳: 유니크스타트)`); }) : (ntfPlace = '', ui('notify')); // 보호자 화면에서 신청 = 게임 자리 없음
+      if (me.notify) box.append(el('p', { className: 'ka-fine', textContent: `정식판 소식 받는 중 · ${ymd(me.notify)} 신청` }));
+      box.append(nt);
+    }
+    const out = el('button', { className: 'ka-sub', textContent: '로그아웃' });
+    out.onclick = () => busy(out, async () => { await pushQuiet(); await req('POST', '/logout').catch(() => {}); const was = Account.isPaid(); dropLocal(); if (was) location.reload(); else ui(); });
+    const kill = el('button', { className: 'ka-sub', textContent: '계정 지우기' });
+    kill.onclick = () => {
+      const pw = prompt('계정과 아이 진도를 모두 지워요. 비밀번호를 넣어 주세요'); if (!pw) return;
+      busy(kill, async () => { const r = await req('DELETE', '/account', { password: pw }); if (r.status !== 200) { msg.textContent = r.status === 401 ? '비밀번호가 달라요' : say(r); return; } const was = Account.isPaid(); dropLocal(); setOwner(null); if (was) location.reload(); else ui(); });
+    };
+    if (st.admin) box.append(el('button', { className: 'ka-sub', textContent: '이용 숫자', onclick: () => ui('stats') }));
+    box.append(out, kill);
+  }
+
+  // 정식판 결제: 진도를 먼저 올리고 KCP 결제 화면으로 넘어간다. 돌아오면 주소 #pay=ok|cancel|fail|already
+  async function buyKcp(msg) {
+    await pushQuiet();
+    const r = await req('POST', '/pay/kcp/order', { back: location.href.split('#')[0] });
+    if (r.status === 409) { await refresh(); return ui(); }
+    if (r.status !== 201) { msg.textContent = '결제를 시작하지 못했어요. 잠시 뒤 다시 해 주세요'; return; }
+    const f = el('form', { method: 'POST', action: r.body.action, acceptCharset: 'EUC-KR' }); /* KCP 결제 화면은 EUC-KR 로 읽는다 */
+    for (const [k, v] of Object.entries(r.body.fields)) f.append(el('input', { type: 'hidden', name: k, value: v }));
+    document.body.append(f); swapping = true; clearTimeout(timer); f.submit();
+  }
+  const PAYMSG = { ok: '정식판이 열렸어요!', cancel: '결제를 취소했어요', fail: '결제가 되지 않았어요. 돈은 나가지 않았어요', already: '이미 정식판이에요', check: '결제를 확인하고 있어요. 잠시 뒤 보호자 화면을 다시 열어 주세요' };
+  function payTag() {
+    const m = /(?:^#|&)pay=(ok|cancel|fail|already|check)(?=&|$)/.exec(location.hash);
+    if (!m) return null;
+    try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {}
+    return m[1];
+  }
+
+  // 아이 고르기: 지금 것 올리기 → 고른 것 받기. 진도가 더 많은 쪽을 쓴다(새 아이면 기기 진도를 처음 진도로)
+  async function choose(p, fresh) {
+    if (st.pid === p.id && !fresh) return finish();
+    if (st.pid) { const r = await push(); if (r && r.status && r.status !== 200 && r.status !== 409) throw new Error('push'); }
+    const o = owner(), localFp = fpOf(S0 ? clean(S0) : clean(rd(GK).g02));
+    if (fresh) {
+      st.pid = p.id; st.nick = p.nick; keep(); lastSent = '';
+      if (!o) { await push(); return finish(); } // 아직 누구 것도 아닌 기기 진도 = 첫 아이 진도
+      return finish(swapIn({ fp: 0 }));          // 다른 아이 진도가 있으면 새 아이는 처음부터
+    }
+    const prev = { pid: st.pid, nick: st.nick };
+    st.pid = p.id; // req 가 이 값을 쓰지 않지만, 실패하면 되돌린다
+    let r;
+    try { r = await req('GET', `/profiles/${p.id}/progress`); } catch (e) { r = null; }
+    if (!r || r.status !== 200) { st.pid = prev.pid; st.nick = prev.nick; keep(); throw new Error('get'); }
+    st.nick = p.nick; keep(); lastSent = '';
+    const mine = o === p.id || (!o && localFp >= fpOf(r.body.data)); // 출처가 없을 때만 더 많이 한 쪽
+    if (!mine) return finish(swapIn(r.body.data || { fp: 0 }));
+    await push(); finish();
+  }
+  function finish() {
+    if (st.reloadAfter) { delete st.reloadAfter; keep(); location.reload(); return; }
+    document.querySelector('.ka-wrap')?.remove();
+  }
+})();
