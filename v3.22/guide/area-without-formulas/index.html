@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="google-site-verification" content="ohWXFci4wXpoRgnywAIYjWYmgp5kv8HnPohUNR8sadc" />
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>직사각형·평행사변형·삼각형 넓이를 공식 없이 이해시키려면 어떻게 하나요? | 블로매스</title>
+<meta name="description" content="넓이를 1 cm² 정사각형의 개수로 세는 데서 시작해, 색종이를 잘라 직사각형을 평행사변형으로, 평행사변형을 삼각형 두 개로 바꾸는 순서를 5학년 1학기 내용에 맞춰 설명합니다.">
+<link rel="canonical" href="https://blomath.com/guide/area-without-formulas/">
+
+<meta property="og:title" content="직사각형·평행사변형·삼각형 넓이를 공식 없이 이해시키려면 어떻게 하나요? | 블로매스">
+<meta property="og:description" content="넓이를 1 cm² 정사각형의 개수로 세는 데서 시작해, 색종이를 잘라 직사각형을 평행사변형으로, 평행사변형을 삼각형 두 개로 바꾸는 순서를 5학년 1학기 내용에 맞춰 설명합니다.">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta name="theme-color" content="#17132F">
+<meta property="og:image" content="https://blomath.com/logo/final/blomath-share-1200x630.png">
+<link rel="icon" href="/logo/final/blomath-icon-2.svg" type="image/svg+xml">
+<link rel="icon" href="/logo/final/blomath-icon-2-48.png" sizes="48x48">
+<link rel="apple-touch-icon" href="/logo/final/blomath-icon-2-180.png">
+<link rel="preload" href="/fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/app.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "직사각형·평행사변형·삼각형 넓이를 공식 없이 이해시키려면 어떻게 하나요?", "description": "넓이를 1 cm² 정사각형의 개수로 세는 데서 시작해, 색종이를 잘라 직사각형을 평행사변형으로, 평행사변형을 삼각형 두 개로 바꾸는 순서를 5학년 1학기 내용에 맞춰 설명합니다.", "datePublished": "2026-12-31", "dateModified": "2026-12-31", "inLanguage": "ko", "author": {"@type": "Organization", "name": "블로매스", "alternateName": "Blomath", "url": "https://blomath.com/"}, "publisher": {"@type": "Organization", "name": "블로매스", "alternateName": "Blomath", "url": "https://blomath.com/"}, "mainEntityOfPage": {"@type": "WebPage", "@id": "https://blomath.com/guide/area-without-formulas/"}}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "높이는 도형의 어디를 재나요?", "acceptedAnswer": {"@type": "Answer", "text": "밑변과 직각으로 만나는 선분의 길이를 잽니다. 삼각형에서는 밑변과 마주 보는 꼭짓점에서 밑변에 수직으로 그은 선분입니다. 비스듬한 변의 길이는 높이가 아닙니다."}}, {"@type": "Question", "name": "넓이 공식은 언제 외우게 하나요?", "acceptedAnswer": {"@type": "Answer", "text": "잘라 옮기는 과정을 아이가 말로 설명한 다음에 식으로 줄여 씁니다. 식은 그 과정을 짧게 적은 것입니다."}}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "처음", "item": "https://blomath.com/ko/"}, {"@type": "ListItem", "position": 2, "name": "부모 안내", "item": "https://blomath.com/guide/"}, {"@type": "ListItem", "position": 3, "name": "직사각형·평행사변형·삼각형 넓이를 공식 없이 이해시키려면 어떻게 하나요?", "item": "https://blomath.com/guide/area-without-formulas/"}]}</script>
+<script src="/shared/ga.js" defer></script>
+</head>
+<body>
+<a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-gold focus:px-3 focus:py-2">본문으로 건너뛰기</a>
+<header class="border-b border-line bg-paper relative z-20">
+  <div class="wrap flex h-16 items-center justify-between md:h-[72px]">
+    <a href="/ko/" class="flex min-h-[44px] items-center gap-2.5 text-ink">
+      <span class="flex flex-col justify-center gap-[3px] leading-none"><img src="/logo/svg/blomath-a-wordmark.svg" alt="Blomath" data-slot="logo" class="h-[13px] w-auto self-start"><span class="whitespace-nowrap text-[16px] font-bold tracking-[-0.01em]" data-slot="name">수학 블록 모험</span></span>
+    </a>
+    <nav aria-label="주 메뉴" class="flex items-center gap-3 whitespace-nowrap text-[15px] font-medium md:gap-7">
+      <a href="/units/" class="inline-flex min-h-[44px] items-center text-ink/70 hover:text-ink">학년별 단원</a><a href="/guide/" aria-current="page" class="inline-flex min-h-[44px] items-center text-ink/70 hover:text-ink font-bold underline decoration-gold decoration-[3px] underline-offset-8">부모 안내</a>
+      <a href="/" hreflang="en" lang="en" data-setlang="en" aria-label="English" class="hidden md:inline-flex min-h-[44px] items-center text-ink/70 hover:text-ink"><span class="md:hidden">EN</span><span class="hidden md:inline">English</span></a>
+      <a href="https://play.blomath.com/?lang=ko&src=blog-area-without-formulas" data-cta="header" class="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-xl px-4 text-[14px] font-bold bg-ink text-paper">바로 해 보기</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<article class="wrap max-w-[760px] pb-24 pt-8 md:pt-12">
+  <nav aria-label="현재 위치" class="flex flex-wrap items-center gap-2 text-[14px] text-muted"><a href="/ko/" class="inline-flex min-h-[44px] items-center underline-offset-4 hover:underline">처음</a><span aria-hidden="true">/</span><a href="/guide/" class="inline-flex min-h-[44px] items-center underline-offset-4 hover:underline">부모 안내</a><span aria-hidden="true">/</span><span aria-current="page" class="text-ink">글</span></nav>
+  <p class="eyebrow mt-6">5학년 · 넓이</p>
+  <h1 class="mt-3 text-[30px] font-bold leading-[1.3] md:text-[42px] md:leading-[1.25]">직사각형·평행사변형·삼각형 넓이를 공식 없이 이해시키려면 어떻게 하나요?</h1>
+  <p class="mt-6 rounded-2xl bg-sand p-5 text-[18px] leading-[1.75] md:p-6">1 cm²짜리 정사각형이 몇 개 들어가는지 세는 데서 시작합니다. 평행사변형은 잘라 옮겨 직사각형으로 만들고, 삼각형은 똑같은 것 두 개를 붙여 평행사변형으로 만들면 넓이가 보입니다. 다각형의 넓이는 5학년 1학기에 배웁니다.</p>
+  <div class="prose-kg">
+    <h2>넓이는 단위넓이의 개수입니다</h2>
+    <p>한 변이 1 cm인 정사각형의 넓이가 1 cm²입니다. 가로 6 cm, 세로 4 cm인 직사각형에는 이 정사각형이 한 줄에 6개씩 4줄 들어갑니다. 6×4=24이므로 24 cm²입니다. 가로×세로는 칸을 빨리 세는 방법입니다.</p>
+    <h2>잘라 옮기고 붙여서 아는 모양으로 바꿉니다</h2>
+    <p>평행사변형은 한쪽 끝을 높이를 따라 자르면 직각삼각형이 떨어집니다. 이 조각을 반대쪽에 붙이면 직사각형이 됩니다. 조각을 옮겼을 뿐이라 넓이는 같습니다. 그래서 평행사변형의 넓이는 밑변×높이입니다.</p>
+    <p>삼각형은 똑같은 것을 하나 더 만들어 돌려 붙이면 평행사변형이 됩니다. 삼각형은 그 절반이므로 밑변×높이÷2입니다.</p>
+    <h2>틀린 답과 물어볼 말</h2>
+    <div class="tbl" tabindex="0" role="region" aria-label="표"><table><thead><tr><th scope="col">아이가 쓴 답</th><th scope="col">왜 그런가</th><th scope="col">이렇게 물어보기</th></tr></thead><tbody><tr><td>밑변 6 cm, 높이 4 cm인 삼각형을 24 cm²라고 답함</td><td>평행사변형의 넓이까지만 구하고 반으로 나누지 않았습니다</td><td>이 삼각형 두 개를 붙이면 어떤 모양이 되니?</td></tr><tr><td>밑변 6 cm, 비스듬한 변 5 cm, 높이 4 cm인 평행사변형을 30 cm²라고 답함</td><td>높이 대신 비스듬한 변을 곱했습니다</td><td>잘라서 직사각형으로 만들면 세로가 되는 선은 어느 것이니?</td></tr><tr><td>넓이를 24 cm라고 씀</td><td>길이 단위와 넓이 단위를 섞었습니다</td><td>네가 센 것은 선의 길이니, 칸의 수니?</td></tr></tbody></table></div>
+    <h2>집에서 해 보는 방법</h2>
+    <p>준비물은 색종이, 자, 연필, 가위입니다.</p>
+    <ol><li>색종이에 가로 6 cm, 세로 4 cm인 직사각형을 그립니다. 1 cm마다 줄을 그어 칸을 셉니다. 24칸입니다.</li><li>직사각형을 오립니다. 왼쪽 위 꼭짓점에서 아랫변의 한 점까지 곧게 잘라 직각삼각형을 떼어 냅니다.</li><li>떼어 낸 조각을 오른쪽 끝에 붙입니다. 평행사변형이 되었고 넓이는 그대로 24 cm²입니다.</li><li>평행사변형을 마주 보는 꼭짓점끼리 이은 선으로 자릅니다. 삼각형 두 개를 겹쳐 똑같은지 확인합니다.</li><li>삼각형 하나의 넓이가 24의 절반인 12 cm²임을 아이가 말로 설명합니다.</li></ol>
+  </div>
+  
+  <div class="mt-12 rounded-3xl bg-sand p-6 md:p-8">
+    <p class="text-[17px] leading-[1.75] text-ink/85">블로매스(Blomath)의 네모 농장에서는 도형의 넓이를 직접 움직여 봅니다.</p>
+    <div class="mt-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-6">
+      <a href="https://play.blomath.com/?p=area&lang=ko&src=blog-area-without-formulas" data-cta="guide-area-without-formulas" class="btn-primary">바로 해 보기 <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11M10.5 5l5 5-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <a href="/units/" class="btn-quiet">학년별 단원 보기</a>
+    </div>
+  </div>
+  <section class="mt-14 border-t-2 border-ink" aria-label="짧은 질문"><div class="border-b border-line py-5"><h3 class="text-[17px] font-bold">높이는 도형의 어디를 재나요?</h3><p class="mt-1 text-[16px] leading-[1.7] text-ink/80">밑변과 직각으로 만나는 선분의 길이를 잽니다. 삼각형에서는 밑변과 마주 보는 꼭짓점에서 밑변에 수직으로 그은 선분입니다. 비스듬한 변의 길이는 높이가 아닙니다.</p></div><div class="border-b border-line py-5"><h3 class="text-[17px] font-bold">넓이 공식은 언제 외우게 하나요?</h3><p class="mt-1 text-[16px] leading-[1.7] text-ink/80">잘라 옮기는 과정을 아이가 말로 설명한 다음에 식으로 줄여 씁니다. 식은 그 과정을 짧게 적은 것입니다.</p></div></section>
+  <section class="mt-10" aria-label="참고"><h2 class="text-[15px] font-bold">참고</h2><ul class="mt-2 space-y-1 text-[14px] leading-[1.6] text-muted"><li><a class="underline underline-offset-4 hover:text-ink" href="https://www.goe.go.kr/resource/goe/na/bbs_2675/2026/02/116dc7a4-254a-44fe-9e77-3e908ecc5ff3.pdf" rel="noopener">경기도교육청 · 2026학년도 초등학교 5~6학년 수업-평가 계획 예시자료</a></li></ul></section>
+  <p class="mt-8 text-[13px] text-muted">쓴 곳 블로매스 · 쓴 날 <time datetime="2026-12-31">2026-12-31</time> · 고친 날 <time datetime="2026-12-31">2026-12-31</time></p>
+</article>
+</main>
+<footer class="bg-night text-paper/70">
+  <div class="wrap flex flex-col gap-6 py-10 text-[14px] md:flex-row md:items-center md:justify-between">
+    <div class="flex items-center gap-2.5 text-paper">
+      <span class="flex flex-col justify-center gap-[3px] leading-none"><img src="/logo/svg/blomath-a-wordmark-dark.svg" alt="Blomath" data-slot="logo" class="h-[13px] w-auto self-start"><span class="whitespace-nowrap text-[16px] font-bold tracking-[-0.01em]" data-slot="name">수학 블록 모험</span></span>
+      <span class="font-normal text-paper/60" data-slot="operator">운영 유니크스타트</span>
+    </div>
+    <nav aria-label="바닥 메뉴" class="flex flex-wrap gap-x-6 gap-y-1">
+      <a class="inline-flex min-h-[44px] items-center hover:text-paper" href="/units/">학년별 단원</a>
+      <a class="inline-flex min-h-[44px] items-center hover:text-paper" href="/guide/">부모 안내</a>
+      <a class="inline-flex min-h-[44px] items-center hover:text-paper" href="/ko/for-parents/">부모님께</a>
+      <a class="inline-flex min-h-[44px] items-center hover:text-paper" href="/notes/">만든 이야기</a>
+      <a class="inline-flex min-h-[44px] items-center hover:text-paper" href="/updates/">달라진 것</a>
+      <a class="inline-flex min-h-[44px] items-center hover:text-paper" href="/for-creators/">수업·영상에서 쓰기</a>
+      <a class="inline-flex min-h-[44px] items-center hover:text-paper" href="/privacy/">개인정보 처리방침</a>
+      <a class="inline-flex min-h-[44px] items-center hover:text-paper" href="/privacy/#contact">만든 곳·문의</a>
+      <a href="/" hreflang="en" lang="en" data-setlang="en" aria-label="English" class="inline-flex min-h-[44px] items-center hover:text-paper">English</a>
+      
+    </nav>
+  </div>
+</footer>
+<script src="/app.js" defer></script>
+</body></html>
